@@ -305,5 +305,65 @@ window.BEN_GAMES_DATA = [
     "goal": "Dribble, tackle, and score a golden goal in a fast 3-a-side street match!",
     "url": "games/golden-goal/index.html",
     "category": "Sports"
+  },
+  {
+    "title": "Pro Home Run Derby",
+    "goal": "Time your swings and send pitches over the fence for home runs!",
+    "url": "games/baseball/index.html",
+    "category": "Sports"
+  },
+  {
+    "title": "Football Throwdown",
+    "goal": "Read the defense, hit an open receiver, and throw your way to a touchdown!",
+    "url": "games/football-throwdown/index.html",
+    "category": "Sports"
+  },
+  {
+    "title": "Monster Multiplier",
+    "goal": "Survive 20 waves, zap monsters, and build the biggest score multiplier.",
+    "url": "games/gungame/index.html",
+    "category": "Action"
+  },
+  {
+    "title": "Python Gridiron",
+    "goal": "Run four quarters of downs, move the chains, and outscore the opponent.",
+    "url": "games/python-gridiron/index.html",
+    "category": "Sports"
+  },
+  {
+    "title": "Starlash",
+    "goal": "Swing between dying stars, collect crystals, and survive the collapsing nebula.",
+    "url": "games/starlash/index.html",
+    "category": "Arcade"
+  },
+  {
+    "title": "Tetris",
+    "goal": "Fit falling blocks together, clear lines, and chase a new high score.",
+    "url": "games/tetris/index.html",
+    "category": "Puzzle"
+  },
+  {
+    "title": "Tilt Tank",
+    "goal": "Steer with two-track controls, outgun enemy tanks, and clear every wave.",
+    "url": "games/tilt-tank/index.html",
+    "category": "Action"
+  },
+  {
+    "title": "Tiny Titan",
+    "goal": "Guard incoming strikes, punch every opening, and defeat your opponent.",
+    "url": "games/tiny-titan/index.html",
+    "category": "Action"
+  },
+  {
+    "title": "Tournament Champ",
+    "goal": "Pick your sport, survive the bracket, and win the championship.",
+    "url": "games/tournament-champ/index.html",
+    "category": "Sports"
+  },
+  {
+    "title": "Turbo Soccer",
+    "goal": "Beat the clock, charge your shots, and outscore the CPU keeper.",
+    "url": "games/turbo-soccer/index.html",
+    "category": "Sports"
   }
 ];

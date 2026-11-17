@@ -324,6 +324,11 @@
             height: 100%;
         }
 
+        .bgames-card-wrap > .save-game {
+            top: 8px;
+            right: 8px;
+        }
+
         .bgames-card:hover {
             z-index: 2;
             transform: translateY(-2px);
@@ -390,6 +395,10 @@
             position: relative;
         }
 
+        .game-row-wrap > .game-row {
+            padding-right: 3rem;
+        }
+
         .save-game {
             position: absolute;
             top: 8px;
@@ -431,6 +440,35 @@
         }
 
         .game-row-wrap .save-game:hover {
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .continue-card {
+            position: relative;
+            min-width: 0;
+            transition: transform .16s ease, border-color .16s ease, background .16s ease;
+        }
+
+        .continue-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(114,243,203,.58);
+            background: rgba(6,88,83,.78);
+        }
+
+        .continue-card > a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            padding: 10px 46px 10px 10px;
+        }
+
+        .continue-card .save-game {
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .continue-card .save-game:hover {
             transform: translateY(-50%) scale(1.08);
         }
 
@@ -539,6 +577,15 @@
                     <div id="popular-grid" class="bgames-grid"></div>
                 </div>
 
+                <!-- Games this player opened recently -->
+                <section id="continue-section" class="mb-8 hidden" aria-labelledby="continue-heading">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 id="continue-heading" class="text-lg md:text-xl font-extrabold text-white">Jump back in</h2>
+                        <button onclick="setView('profile')" class="text-sm font-bold text-[#8cffdb] hover:text-white">View history</button>
+                    </div>
+                    <div id="continue-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </section>
+
                 <!-- Browse Games -->
                 <div class="border-2 border-[#58e4c2]/70 rounded-2xl bg-[#06393b]/65 p-4 md:p-6">
                     <h2 class="text-lg md:text-xl font-extrabold text-white mb-4">Browse Categories</h2>
@@ -582,7 +629,10 @@
                     <button onclick="setView('home')" class="w-10 h-10 grid place-items-center rounded-full surface text-slate-300 hover:text-white hover:border-blue-400 transition-colors">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                     </button>
-                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight flex-1">All Games</h1>
+                    <div class="flex-1 min-w-0">
+                        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">All Games</h1>
+                        <p id="games-summary" class="text-xs text-emerald-50/60 mt-0.5">Loading games...</p>
+                    </div>
                     <button onclick="setView('search')" class="w-10 h-10 grid place-items-center rounded-full surface text-slate-300 hover:text-white hover:border-blue-400 transition-colors">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     </button>
@@ -660,20 +710,28 @@
                             <div class="text-xs text-slate-400 mt-1">Games</div>
                         </div>
                         <div class="surface rounded-2xl py-4">
-                            <div class="text-2xl font-extrabold text-[#ff9cc9]">0</div>
+                            <div class="text-2xl font-extrabold text-[#ff9cc9]" id="stat-saved">0</div>
                             <div class="text-xs text-slate-400 mt-1">Saved</div>
                         </div>
                         <div class="surface rounded-2xl py-4">
-                            <div class="text-2xl font-extrabold text-[#6ff0b0]">0</div>
-                            <div class="text-xs text-slate-400 mt-1">Played</div>
+                            <div class="text-2xl font-extrabold text-[#6ff0b0]" id="stat-plays">0</div>
+                            <div class="text-xs text-slate-400 mt-1">Plays</div>
                         </div>
                     </div>
                     <a href="/forum/index.html" class="btn-primary block mt-6 text-white font-extrabold py-3.5 rounded-2xl text-sm">💬  Visit Community Forum</a>
                 </div>
 
-                <div class="surface rounded-[26px] p-6">
-                    <h3 class="font-bold mb-3">Your Favorites</h3>
+                <div class="surface rounded-[26px] p-6 mb-5">
+                    <div class="flex items-center justify-between gap-3 mb-3">
+                        <h3 class="font-bold">Your Favorites</h3>
+                        <button onclick="setView('games')" class="text-xs font-bold text-[#8cffdb] hover:text-white">Browse games</button>
+                    </div>
                     <div id="profile-games" class="flex flex-col gap-2.5"></div>
+                </div>
+
+                <div class="surface rounded-[26px] p-6">
+                    <h3 class="font-bold mb-3">Recently Played</h3>
+                    <div id="profile-history" class="flex flex-col gap-2.5"></div>
                 </div>
             </div>
         </section>
@@ -776,6 +834,16 @@
         "neon flappy": "🐦",
         "pit crew: driver's orders": "🧑‍🔧",
         "golden goal": "⚽",
+        "pro home run derby": "⚾",
+        "football throwdown": "🏈",
+        "monster multiplier": "👾",
+        "python gridiron": "🐍",
+        "starlash": "✨",
+        "tetris": "🧱",
+        "tilt tank": "🛡️",
+        "tiny titan": "🥊",
+        "tournament champ": "🏆",
+        "turbo soccer": "⚽",
     };
 
     const featuredPool = ["Golden Goal", "Boxing Tournament", "FC27", "Soccer", "Football", "Touchdown Blitz", "Slime Soccer", "Fruit Catch Frenzy", "Piano Tiles"];
@@ -858,7 +926,7 @@
             const m = meta(cat);
             const active = currentCategory === cat;
             return `
-                <button onclick="setCategory('${cat}')" class="pill ${active ? 'active' : 'surface'} flex items-center gap-2 px-3 py-3 rounded-lg text-left min-w-0">
+                <button onclick="browseCategory('${cat}')" class="pill ${active ? 'active' : 'surface'} flex items-center gap-2 px-3 py-3 rounded-lg text-left min-w-0">
                     <span class="text-xl">${m.icon}</span>
                     <span class="text-[12px] font-extrabold truncate">${cat === "All" ? "All Games" : cat}</span>
                 </button>`;
@@ -870,9 +938,12 @@
         document.getElementById("games-pills").innerHTML = cats.map(cat => {
             const m = meta(cat);
             const active = currentCategory === cat;
+            const count = cat === "All"
+                ? gamesData.length
+                : gamesData.filter(g => normCat(g.category) === cat).length;
             return `
                 <button onclick="setCategory('${cat}')" class="pill ${active ? 'active' : 'surface'} px-4 py-2 rounded-full text-xs md:text-sm font-bold">
-                    ${m.icon} ${cat}
+                    ${m.icon} ${cat} · ${count}
                 </button>`;
         }).join("");
     }
@@ -949,11 +1020,14 @@
             const featureClass = i === 2 || i === 13 ? "sm:col-span-2 sm:row-span-2" : "";
             const badge = newBadge(g);
             return `
-                <a href="${safeUrl(g.url)}" aria-label="Play ${escapeHtml(g.title)}" class="bgames-card ${featureClass}">
-                    ${thumb(g, "w-full h-full", i < 6)}
-                    <div class="bgames-card-title"><span class="line-clamp-2">${escapeHtml(g.title)}</span></div>
-                    ${badge ? `<div class="bgames-card-new">${badge}</div>` : ""}
-                </a>`;
+                <div class="bgames-card-wrap ${featureClass}">
+                    <a href="${safeUrl(g.url)}" aria-label="Play ${escapeHtml(g.title)}" class="bgames-card">
+                        ${thumb(g, "w-full h-full", i < 6)}
+                        <div class="bgames-card-title"><span class="line-clamp-2">${escapeHtml(g.title)}</span></div>
+                        ${badge ? `<div class="bgames-card-new">${badge}</div>` : ""}
+                    </a>
+                    ${saveGameButton(g)}
+                </div>`;
         }).join("");
     }
 
@@ -964,25 +1038,35 @@
 
     function row(g, showCat = true) {
         return `
-            <a href="${safeUrl(g.url)}" class="game-row flex items-center gap-3 surface rounded-2xl p-2.5">
-                ${thumb(g, "w-14 h-14 rounded-xl shrink-0")}
-                <div class="flex-1 min-w-0">
-                    <h4 class="font-bold text-sm flex items-center gap-2 min-w-0">
-                        <span class="truncate">${escapeHtml(g.title)}</span>${newBadge(g)}
-                    </h4>
-                </div>
-                ${showCat ? catPill(normCat(g.category)) : ""}
-                <svg class="chevron w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-            </a>`;
+            <div class="game-row-wrap">
+                <a href="${safeUrl(g.url)}" class="game-row flex items-center gap-3 surface rounded-2xl p-2.5">
+                    ${thumb(g, "w-14 h-14 rounded-xl shrink-0")}
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold text-sm flex items-center gap-2 min-w-0">
+                            <span class="truncate">${escapeHtml(g.title)}</span>${newBadge(g)}
+                        </h4>
+                    </div>
+                    ${showCat ? catPill(normCat(g.category)) : ""}
+                    <svg class="chevron w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </a>
+                ${saveGameButton(g)}
+            </div>`;
     }
 
     function renderGamesList() {
         const games = filteredGames();
         const el = document.getElementById("games-list");
         const emp = document.getElementById("games-empty");
+        const summary = document.getElementById("games-summary");
         el.innerHTML = games.map(g => row(g, true)).join("");
         emp.classList.toggle("hidden", games.length > 0);
         el.classList.toggle("hidden", games.length === 0);
+        if (summary) {
+            const shownCategories = new Set(games.map(g => normCat(g.category))).size;
+            summary.textContent = currentCategory === "All"
+                ? `${games.length} games across ${shownCategories} categories`
+                : `${games.length} ${games.length === 1 ? "game" : "games"} in ${currentCategory}`;
+        }
     }
 
     function renderCategoryTiles() {
@@ -993,7 +1077,7 @@
             const count = gamesData.filter(g => normCat(g.category) === cat).length;
             const sample = gamesData.find(g => normCat(g.category) === cat && g._preview);
             return `
-                <button onclick="setCategory('${cat}');setView('games')" class="bgames-category text-left">
+                <button onclick="browseCategory('${cat}')" class="bgames-category text-left">
                     <div class="flex-1 min-w-0 px-4 py-3 flex flex-col justify-center">
                         <div class="text-lg">${m.icon}</div>
                         <div class="font-extrabold text-sm text-white mt-1">${cat}</div>
@@ -1016,11 +1100,90 @@
         emp.classList.toggle("hidden", !showEmpty);
     }
 
+    function gameForStoredEntry(entry) {
+        if (!entry || !window.BenArcade) return null;
+        const savedPath = window.BenArcade.pathFor(entry.path || entry.url);
+        return gamesData.find(g => window.BenArcade.pathFor(g.url) === savedPath) || null;
+    }
+
+    function recentCatalogGames(limit) {
+        if (!window.BenArcade || typeof window.BenArcade.getHistory !== "function") return [];
+        const seen = new Set();
+        return window.BenArcade.getHistory()
+            .map(entry => ({ entry, game: gameForStoredEntry(entry) }))
+            .filter(item => {
+                if (!item.game) return false;
+                const key = window.BenArcade.pathFor(item.game.url);
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            })
+            .slice(0, limit || 24);
+    }
+
+    function favoriteCatalogGames() {
+        if (!window.BenArcade || typeof window.BenArcade.getFavorites !== "function") return [];
+        const seen = new Set();
+        return window.BenArcade.getFavorites()
+            .map(gameForStoredEntry)
+            .filter(game => {
+                if (!game) return false;
+                const key = window.BenArcade.pathFor(game.url);
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            });
+    }
+
+    function emptyProfileMessage(title, detail) {
+        return `<div class="profile-empty">
+            <div class="font-bold text-slate-300 mb-1">${title}</div>
+            <div>${detail}</div>
+        </div>`;
+    }
+
+    function renderContinue() {
+        const section = document.getElementById("continue-section");
+        const grid = document.getElementById("continue-grid");
+        if (!section || !grid) return;
+        const recent = recentCatalogGames(6);
+        section.classList.toggle("hidden", recent.length === 0);
+        grid.innerHTML = recent.map(({ game, entry }) => {
+            const plays = Number(entry.plays) || 0;
+            const detail = plays ? `${plays} ${plays === 1 ? "play" : "plays"}` : "Opened recently";
+            return `
+                <div class="continue-card surface rounded-2xl">
+                    <a href="${safeUrl(game.url)}" aria-label="Continue playing ${escapeHtml(game.title)}">
+                        ${thumb(game, "w-14 h-14 rounded-xl shrink-0")}
+                        <div class="min-w-0 flex-1">
+                            <h3 class="font-extrabold text-sm truncate">${escapeHtml(game.title)}</h3>
+                            <div class="mt-1">${catPill(normCat(game.category))}</div>
+                            <p class="text-[10px] font-semibold text-[#8cffdb] mt-1">${detail}</p>
+                        </div>
+                    </a>
+                    ${saveGameButton(game)}
+                </div>`;
+        }).join("");
+    }
+
     function renderProfile() {
         document.getElementById("stat-games").textContent = gamesData.length;
-        const favs = gamesData.filter(g => ["Soccer", "Football", "Touchdown Blitz"].some(f => titleKey(g.title) === titleKey(f)));
-        const el = document.getElementById("profile-games");
-        el.innerHTML = (favs.length ? favs : gamesData.slice(0, 3)).map(g => row(g, true)).join("");
+        const favorites = favoriteCatalogGames();
+        const recent = recentCatalogGames(12);
+        const history = window.BenArcade && typeof window.BenArcade.getHistory === "function"
+            ? window.BenArcade.getHistory()
+            : [];
+
+        document.getElementById("stat-saved").textContent = favorites.length;
+        document.getElementById("stat-plays").textContent = history.reduce((total, item) => total + (Number(item.plays) || 0), 0);
+
+        document.getElementById("profile-games").innerHTML = favorites.length
+            ? favorites.map(g => row(g, true)).join("")
+            : emptyProfileMessage("No saved games yet", "Tap the star on any game to keep it here.");
+
+        document.getElementById("profile-history").innerHTML = recent.length
+            ? recent.map(({ game }) => row(game, true)).join("")
+            : emptyProfileMessage("No games played yet", "Games you open will appear here for an easy rematch.");
     }
 
     function renderAll() {
@@ -1028,6 +1191,7 @@
         renderGamesPills();
         renderPopular();
         renderFeatured();
+        renderContinue();
         renderGamesList();
         renderCategoryTiles();
         renderSearch();
@@ -1115,6 +1279,16 @@
 
     // ---- View switching ----
     function setView(view) {
+        const enteringGames = view === "games" && currentView !== "games";
+        if (enteringGames) {
+            currentCategory = "All";
+            searchQuery = "";
+            const searchInput = document.getElementById("search-input");
+            const topSearch = document.getElementById("top-search");
+            if (searchInput) searchInput.value = "";
+            if (topSearch) topSearch.value = "";
+            renderAll();
+        }
         currentView = view;
         ["home","games","categories","search","profile"].forEach(v => {
             const el = document.getElementById("view-" + v);
@@ -1129,6 +1303,11 @@
     function setCategory(cat) {
         currentCategory = cat;
         renderAll();
+    }
+
+    function browseCategory(cat) {
+        setView("games");
+        setCategory(cat);
     }
 
     function onSearch(val) {
