@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pong</title>
+  <meta name="description" content="Play Pong online for free at Ben's Arcade. Return the ball, grab BIG and FAST boosts, and reach 5 points first.">
+  <meta property="og:title" content="Pong">
+  <meta property="og:description" content="Play Pong online for free at Ben's Arcade. Return the ball, grab BIG and FAST boosts, and reach 5 points first.">
+  <meta property="og:url" content="https://benarcade.com/games/pong/">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://benarcade.com/games/pong/">
+  <link rel="icon" href="../../logo-mark.svg">
+  <link rel="apple-touch-icon" href="../../logo.png">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #3a1c71, #b5306a, #c2571a);
+      color: #fff3d6;
+      font-family: system-ui, sans-serif;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    canvas {
+      width: min(95vw, 600px);
+      max-width: 95vw;
+      background: #14213d;
+      border: 6px solid #ffd60a;
+      touch-action: none;
+    }
+    #modes {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 200px;
+      margin: 0 auto;
+    }
+    button {
+      padding: 8px 18px;
+      font-size: 16px;
+      border: 2px solid #ffd60a;
+      border-radius: 6px;
+      background: #14213d;
+      color: #fff;
+      cursor: pointer;
+    }
+    button.on {
+      background: #ffd60a;
+      color: #14213d;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #home, #game {
+      text-align: center;
+    }
+    #back {
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Pong</h1>
+  <p>Use the up and down arrow keys, your mouse or finger to control the left paddle. First to 5 wins. Hit a boost with the ball: BIG grows your paddle, FAST speeds up your shot.</p>
+  <div id="home">
+    <p>Choose a mode to start.</p>
+    <div id="modes">
+      <button data-m="easy">Easy</button>
+      <button data-m="medium">Medium</button>
+      <button data-m="hard">Hard</button>
+    </div>
+  </div>
+  <div id="game" hidden>
+    <button id="back">Home</button><br>
+    <canvas id="c" width="600" height="400"></canvas>
+  </div>
+  <script>
+    const c = document.getElementById('c');
+    const ctx = c.getContext('2d');
+    const H = 80;
+    let playing = false;
+    let you = 160, cpu = 160, scoreYou = 0, scoreCpu = 0, ball, over = false;
+
+    const MODES = {
+      easy:   { ball: 4, cpu: 2.5 },
+      medium: { ball: 5, cpu: 3.5 },
+      hard:   { ball: 7, cpu: 6 }
+    };
+    let mode = MODES.medium;
+
+    let youH = H, cpuH = H, boost = null, wait = 180, youTime = 0, cpuTime = 0;
+
+    function updateBoosts() {
+      if (youTime && !--youTime) youH = H;
+      if (cpuTime && !--cpuTime) cpuH = H;
+      if (!boost) {
+        if (--wait <= 0) {
+          boost = {
+            x: 150 + Math.random() * 300,
+            y: 60 + Math.random() * 280,
+            type: Math.random() < 0.5 ? 'BIG' : 'FAST'
+          };
+        }
+      } else if (Math.hypot(ball.x - boost.x, ball.y - boost.y) < 30) {
+        if (boost.type === 'FAST') ball.vx *= 1.5;
+        else if (ball.vx > 0) {
+          youH = 130;
+          youTime = 360;
+        } else {
+          cpuH = 130;
+          cpuTime = 360;
+        }
+        boost = null;
+        wait = 240;
+      }
+      you = Math.min(you, 400 - youH);
+    }
+
+    function serve(direction) {
+      youH = cpuH = H;
+      youTime = cpuTime = 0;
+      boost = null;
+      wait = 180;
+      ball = {
+        x: 300,
+        y: 200,
+        vx: mode.ball * direction,
+        vy: Math.random() * 6 - 3
+      };
+    }
+
+    function move(e) {
+      const r = c.getBoundingClientRect();
+      you = Math.max(
+        0,
+        Math.min(400 - youH, (e.clientY - r.top) * 400 / r.height - youH / 2)
+      );
+    }
+
+    const keys = {};
+    addEventListener('keydown', e => {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      keys[e.key] = true;
+      if (playing && over) {
+        scoreYou = scoreCpu = 0;
+        over = false;
+        serve(1);
+      }
+    });
+    addEventListener('keyup', e => {
+      keys[e.key] = false;
+    });
+
+    function update() {
+      if (!playing || over) return;
+      if (keys.ArrowUp) you = Math.max(0, you - 7);
+      if (keys.ArrowDown) you = Math.min(400 - youH, you + 7);
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+      if ((ball.y < 8 && ball.vy < 0) || (ball.y > 392 && ball.vy > 0)) ball.vy *= -1;
+
+      cpu += Math.max(-mode.cpu, Math.min(mode.cpu, ball.y - (cpu + cpuH / 2)));
+      cpu = Math.max(0, Math.min(400 - cpuH, cpu));
+
+      const hit = (y, h) => ball.y > y - 8 && ball.y < y + h + 8;
+      if (ball.vx < 0 && ball.x < 30 && ball.x > 15 && hit(you, youH)) {
+        ball.vx = -ball.vx * 1.05;
+        ball.vy = (ball.y - you - youH / 2) / (youH / 10);
+      }
+      if (ball.vx > 0 && ball.x > 570 && ball.x < 585 && hit(cpu, cpuH)) {
+        ball.vx = -ball.vx * 1.05;
+        ball.vy = (ball.y - cpu - cpuH / 2) / (cpuH / 10);
+      }
+      updateBoosts();
+      ball.vx = Math.max(-11, Math.min(11, ball.vx));
+
+      if (ball.x < 0) {
+        scoreCpu++;
+        serve(1);
+      }
+      if (ball.x > 600) {
+        scoreYou++;
+        serve(-1);
+      }
+      if (scoreYou === 5 || scoreCpu === 5) over = true;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, 600, 400);
+      ctx.fillStyle = '#8338ec';
+      for (let y = 5; y < 400; y += 30) ctx.fillRect(298, y, 4, 18);
+      ctx.fillStyle = '#00f5d4';
+      ctx.fillRect(10, you, 12, youH);
+      ctx.fillStyle = '#ff5d8f';
+      ctx.fillRect(578, cpu, 12, cpuH);
+      if (boost && !over) {
+        ctx.fillStyle = boost.type === 'BIG' ? '#70e000' : '#ff8800';
+        ctx.beginPath();
+        ctx.arc(boost.x, boost.y, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#14213d';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 13px system-ui';
+        ctx.fillText(boost.type, boost.x, boost.y + 5);
+      }
+      ctx.textAlign = 'center';
+      ctx.font = '32px system-ui';
+      ctx.fillStyle = '#00f5d4';
+      ctx.fillText(scoreYou, 240, 45);
+      ctx.fillStyle = '#ff5d8f';
+      ctx.fillText(scoreCpu, 360, 45);
+      ctx.fillStyle = '#ffd60a';
+      if (over) {
+        ctx.fillText(scoreYou === 5 ? 'You win!' : 'Computer wins', 300, 190);
+        ctx.font = '20px system-ui';
+        ctx.fillText('Press an arrow key, click or tap to play again', 300, 230);
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    c.addEventListener('pointermove', move);
+    c.addEventListener('pointerdown', e => {
+      move(e);
+      if (over) {
+        scoreYou = scoreCpu = 0;
+        over = false;
+        serve(1);
+      }
+    });
+
+    document.querySelectorAll('#modes button').forEach(b => b.onclick = () => {
+      mode = MODES[b.dataset.m];
+      document.getElementById('home').hidden = true;
+      document.getElementById('game').hidden = false;
+      playing = true;
+      you = cpu = 160;
+      scoreYou = scoreCpu = 0;
+      over = false;
+      serve(1);
+      b.blur();
+    });
+
+    document.getElementById('back').onclick = e => {
+      playing = false;
+      document.getElementById('game').hidden = true;
+      document.getElementById('home').hidden = false;
+      e.target.blur();
+    };
+
+    serve(1);
+    setInterval(() => {
+      update();
+      draw();
+    }, 1000 / 60);
+  </script>
+  <script src="../../games-data.js?v=2"></script>
+  <script src="../../arcade-shell.js?v=2"></script>
+</body>
+</html>

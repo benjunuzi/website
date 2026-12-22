@@ -365,5 +365,11 @@ window.BEN_GAMES_DATA = [
     "goal": "Beat the clock, charge your shots, and outscore the CPU keeper.",
     "url": "games/turbo-soccer/index.html",
     "category": "Sports"
+  },
+  {
+    "title": "Pong",
+    "goal": "Return the ball, grab BIG and FAST boosts, and reach 5 points first.",
+    "url": "games/pong/index.html",
+    "category": "Arcade"
   }
 ];
