@@ -1015,23 +1015,68 @@
             }
         }
 
+        .profile-name-wrap {
+            position: relative;
+            width: min(300px, 100%);
+            margin: 16px auto 0;
+        }
+
         .profile-name {
-            width: min(280px, 100%);
-            margin: 10px auto 0;
-            padding: 8px 12px;
+            width: 100%;
+            margin: 0;
+            padding: 9px 42px;
             border: 1px solid rgba(114,243,203,.22);
-            border-radius: 12px;
+            border-radius: 14px;
             outline: none;
             background: rgba(255,255,255,.05);
             color: #fff;
-            font-size: 18px;
-            font-weight: 800;
+            font-family: inherit;
+            font-size: 22px;
+            font-weight: 900;
+            line-height: 1.25;
             text-align: center;
+            transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+        }
+
+        .profile-name::placeholder {
+            color: #7f999d;
+            font-weight: 800;
+        }
+
+        .profile-name:hover {
+            border-color: rgba(114,243,203,.42);
+            background: rgba(255,255,255,.075);
         }
 
         .profile-name:focus {
             border-color: rgba(114,243,203,.72);
+            background: rgba(255,255,255,.085);
             box-shadow: 0 0 0 3px rgba(32,207,160,.13);
+        }
+
+        .profile-name-edit {
+            position: absolute;
+            top: 50%;
+            right: 14px;
+            width: 18px;
+            height: 18px;
+            color: #8cffdb;
+            pointer-events: none;
+            transform: translateY(-50%);
+            opacity: .78;
+        }
+
+        .profile-name-hint {
+            min-height: 16px;
+            margin: 6px auto 0;
+            color: #86a1a5;
+            font-size: 10px;
+            font-weight: 700;
+            transition: color .16s ease;
+        }
+
+        .profile-name-hint[data-state="saved"] {
+            color: #8cffdb;
         }
 
         .profile-empty {
@@ -1278,7 +1323,12 @@
                         <span class="avatar-hold-badge" id="avatar-hold-badge">HOLD 3s</span>
                         <span id="avatar-hold-copy">Press &amp; hold for profile pictures</span>
                     </p>
-                    <h2 class="mt-4 text-2xl font-extrabold">Ben</h2>
+                    <div class="profile-name-wrap">
+                        <label class="sr-only" for="player-name">Your display name</label>
+                        <input id="player-name" class="profile-name" name="display-name" type="text" value="Player" placeholder="Your name" maxlength="32" autocomplete="nickname" autocapitalize="words" enterkeyhint="done" spellcheck="false" aria-describedby="profile-name-hint">
+                        <svg class="profile-name-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L8 18l-4 1 1-4 11.5-11.5z"/></svg>
+                    </div>
+                    <p id="profile-name-hint" class="profile-name-hint" data-state="idle">Tap your name to change it</p>
                     <p class="text-slate-400 text-sm mt-1">benarcade.com · Game Maker</p>
                     <div class="mt-6 grid grid-cols-3 gap-3">
                         <div class="surface rounded-2xl py-4">
@@ -1394,6 +1444,7 @@
     let featuredGames = [];
     let featuredIndex = 0;
     let featuredTimer = null;
+    const DEFAULT_PROFILE_NAME = "Player";
     const PROFILE_PICTURE_HOLD_MS = 3000;
     const PROFILE_PICTURES = [
         { id: "classic", label: "Classic B", src: "" },
@@ -1416,6 +1467,8 @@
     let avatarPickerIsOpen = false;
     let suppressAvatarClick = false;
     let avatarHintResetTimer = null;
+    let savedProfileName = DEFAULT_PROFILE_NAME;
+    let profileNameHintTimer = null;
 
     const standardCats = ["Sports", "Arcade", "Action", "Music", "Puzzle", "Racing", "Adventure", "Battle"];
 
@@ -1736,6 +1789,79 @@
         hold.rafId = window.requestAnimationFrame(tick);
         hold.timerId = window.setTimeout(completeAvatarHold, PROFILE_PICTURE_HOLD_MS);
         announceAvatarStatus("Keep holding to unlock profile pictures.");
+    }
+
+    function cleanProfileName(value) {
+        return String(value || "").replace(/\s+/g, " ").trim().slice(0, 32);
+    }
+
+    function storedProfileName() {
+        let name = "";
+        if (window.BenArcade && typeof window.BenArcade.getPlayerName === "function") {
+            name = window.BenArcade.getPlayerName();
+        } else {
+            try { name = localStorage.getItem("benArcadePlayerName.v1") || ""; } catch (error) {}
+        }
+        return cleanProfileName(name) || DEFAULT_PROFILE_NAME;
+    }
+
+    function saveProfileName(value) {
+        const name = cleanProfileName(value);
+        if (window.BenArcade && typeof window.BenArcade.setPlayerName === "function") {
+            window.BenArcade.setPlayerName(name);
+        } else {
+            try { localStorage.setItem("benArcadePlayerName.v1", name); } catch (error) {}
+        }
+        return name;
+    }
+
+    function setProfileNameHint(message, state = "idle", resetAfter = 0) {
+        const hint = document.getElementById("profile-name-hint");
+        if (!hint) return;
+        window.clearTimeout(profileNameHintTimer);
+        hint.textContent = message;
+        hint.dataset.state = state;
+        if (resetAfter > 0) {
+            profileNameHintTimer = window.setTimeout(() => {
+                hint.textContent = "Tap your name to change it";
+                hint.dataset.state = "idle";
+            }, resetAfter);
+        }
+    }
+
+    function setupEditableProfileName() {
+        const input = document.getElementById("player-name");
+        if (!input) return;
+
+        savedProfileName = storedProfileName();
+        input.value = savedProfileName;
+        input.addEventListener("focus", () => input.select());
+        input.addEventListener("input", () => {
+            const typedName = cleanProfileName(input.value);
+            saveProfileName(input.value);
+            if (!typedName) {
+                setProfileNameHint("Leave blank to use Player");
+            } else {
+                setProfileNameHint("Saving your name…", "saved");
+            }
+        });
+        input.addEventListener("blur", () => {
+            const finalName = saveProfileName(input.value) || DEFAULT_PROFILE_NAME;
+            input.value = finalName;
+            savedProfileName = finalName;
+            setProfileNameHint(`Saved as “${finalName}”`, "saved", 1800);
+        });
+        input.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                input.blur();
+            } else if (event.key === "Escape") {
+                event.preventDefault();
+                input.value = savedProfileName;
+                saveProfileName(savedProfileName);
+                input.blur();
+            }
+        });
     }
 
     function setupProfilePictureExperience() {
@@ -2224,13 +2350,6 @@
         }
     });
 
-    document.addEventListener("input", function (event) {
-        if (!event.target.matches("#player-name")) return;
-        const name = event.target.value.trim();
-        if (window.BenArcade) window.BenArcade.setPlayerName(name);
-        document.getElementById("player-avatar").textContent = (name || "Player").charAt(0).toUpperCase();
-    });
-
     // ---- Player-made practice games (from the Game Lab) ----
     // These are approved by Ben and live as data, so nothing is added to
     // games.csv or the games/ folder. They show up as PRACTICE games.
@@ -2461,6 +2580,7 @@
 
     if (typeof PracticeGames !== "undefined") PracticeGames.ready(applyPracticeGames);
 
+    setupEditableProfileName();
     setupProfilePictureExperience();
 
     document.addEventListener("DOMContentLoaded", loadGames);
