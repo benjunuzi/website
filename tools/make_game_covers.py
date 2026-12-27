@@ -37,7 +37,7 @@ ICONS = {
     "music studio": "🎶", "fc27": "⚽", "neon brick breaker": "🧱",
     "hide and seek": "🙈", "boxing tournament": "🥊", "pong arena": "🏓",
     "neon flappy": "🐦", "endless runner": "🏃", "pit crew: driver's orders": "🧑‍🔧",
-    "golden goal": "⚽",
+    "golden goal": "⚽", "guess the game": "🧠",
 }
 
 
