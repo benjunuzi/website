@@ -1,5 +1,5 @@
 title,goal,url,category
-number guessing,guess the number in the least tries,games/number-guessing/index.html,Sports
+number guessing,guess the number in the least tries,games/number-guessing/index.html,Puzzle
 football,go as far as you can,games/football2/index.html,Sports
 Touchdown Blitz,Outrun the CPU and score three touchdowns first!,games/touchdown-blitz/index.html,Sports
 Nitro-Racer,try to cross the line first,games/Nitro-Racer/index.html,Sports
@@ -17,7 +17,7 @@ basketball,don't miss,games/basketball/index.html,Sports
 soccer game,don't get scored on,games/soccer-game/index.html,Sports
 Neon-Air-Hockey,don't get scored on,games/Neon-Air-Hockey/index.html,Sports
 Neon Horizon,Dodge obstacles and get high scores,games/Neon Horizon/index.html,Arcade
-coin clicker,click as fast as you can,/games/coin-clicker/index.html,Arcade
+coin clicker,click as fast as you can,games/coin-clicker/index.html,Arcade
 Retro Arcade,have fun,games/retro-arcade/index.html,Arcade
 Cosmic-Defender,don't get hit,games/Cosmic-Defender/index.html,Arcade
 tictacto,try to win,games/tictacto/index.html,Arcade
@@ -60,4 +60,5 @@ Tilt Tank,"Steer with two-track controls, outgun enemy tanks, and clear every wa
 Tiny Titan,"Guard incoming strikes, punch every opening, and defeat your opponent.",games/tiny-titan/index.html,Action
 Tournament Champ,"Pick your sport, survive the bracket, and win the championship.",games/tournament-champ/index.html,Sports
 Turbo Soccer,"Beat the clock, charge your shots, and outscore the CPU keeper.",games/turbo-soccer/index.html,Sports
+Guess the Game,"Reveal the cover, pick the title, and keep your daily streak alive.",games/guess-the-game/index.html,Puzzle
 Pong,"Return the ball, grab BIG and FAST boosts, and reach 5 points first.",games/pong/index.html,Arcade

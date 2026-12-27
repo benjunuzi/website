@@ -6,7 +6,12 @@
     var HISTORY_KEY = "benArcadeHistory.v1";
     var FAVORITES_KEY = "benArcadeFavorites.v1";
     var PLAYER_NAME_KEY = "benArcadePlayerName.v1";
+    var DAILY_RUN_KEY = "benArcadeDailyRun.v1";
+    var DAILY_RUN_NOTICE_KEY = "benArcadeDailyRunNotice.v1";
+    var DAILY_RUN_SIZE = 3;
     var MAX_HISTORY = 24;
+    var catalogCache = [];
+    var dailyRunCache = null;
     var SITE_ROOT_URL = new URL(
         ".",
         document.currentScript && document.currentScript.src ? document.currentScript.src : location.href
@@ -59,6 +64,219 @@
 
     function currentPath() {
         return pathFor(location.href);
+    }
+
+    function localDateKey() {
+        var now = new Date();
+        var month = String(now.getMonth() + 1).padStart(2, "0");
+        var day = String(now.getDate()).padStart(2, "0");
+        return now.getFullYear() + "-" + month + "-" + day;
+    }
+
+    function hashString(value) {
+        var hash = 2166136261;
+        for (var index = 0; index < value.length; index += 1) {
+            hash ^= value.charCodeAt(index);
+            hash = Math.imul(hash, 16777619);
+        }
+        return hash >>> 0;
+    }
+
+    function dailyRandom(seedText) {
+        var state = hashString(seedText) || 1;
+        return function () {
+            state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+            return state / 4294967296;
+        };
+    }
+
+    function normalizeDailyCatalog(games) {
+        var byPath = {};
+        (Array.isArray(games) ? games : []).forEach(function (game) {
+            if (!game || game._practice) return;
+            var path = pathFor(game.path || game.url || "");
+            if (!path || path.indexOf("/games/") !== 0) return;
+            byPath[path] = {
+                title: cleanTitle(game.title),
+                goal: String(game.goal || "").replace(/\s+/g, " ").trim(),
+                category: String(game.category || "Other").replace(/\s+/g, " ").trim() || "Other",
+                path: path,
+                url: path
+            };
+        });
+        return Object.keys(byPath).map(function (path) {
+            return byPath[path];
+        }).sort(function (a, b) {
+            return a.path.localeCompare(b.path);
+        });
+    }
+
+    function buildDailyRun(dateKey) {
+        if (catalogCache.length < DAILY_RUN_SIZE) return [];
+        var shuffled = catalogCache.slice();
+        var random = dailyRandom("daily-arcade-run:" + dateKey);
+        var index;
+        var swapIndex;
+        var temporary;
+
+        for (index = shuffled.length - 1; index > 0; index -= 1) {
+            swapIndex = Math.floor(random() * (index + 1));
+            temporary = shuffled[index];
+            shuffled[index] = shuffled[swapIndex];
+            shuffled[swapIndex] = temporary;
+        }
+
+        var picks = [];
+        var pickedPaths = {};
+        var usedCategories = {};
+        var normalizedCategory;
+
+        shuffled.forEach(function (game) {
+            normalizedCategory = game.category.toLowerCase();
+            if (picks.length >= DAILY_RUN_SIZE || usedCategories[normalizedCategory]) return;
+            picks.push(game);
+            pickedPaths[game.path] = true;
+            usedCategories[normalizedCategory] = true;
+        });
+
+        shuffled.forEach(function (game) {
+            if (picks.length >= DAILY_RUN_SIZE || pickedPaths[game.path]) return;
+            picks.push(game);
+            pickedPaths[game.path] = true;
+        });
+
+        return picks.slice(0, DAILY_RUN_SIZE);
+    }
+
+    function readDailyRunState(dateKey) {
+        var state = null;
+        try {
+            state = JSON.parse(localStorage.getItem(DAILY_RUN_KEY) || "null");
+        } catch (error) {
+            state = null;
+        }
+
+        if (!state || state.date !== dateKey || !state.visited ||
+            typeof state.visited !== "object" || Array.isArray(state.visited)) {
+            return { date: dateKey, visited: {} };
+        }
+        return state;
+    }
+
+    function writeDailyRunState(state) {
+        try {
+            localStorage.setItem(DAILY_RUN_KEY, JSON.stringify(state));
+        } catch (error) {
+            /* The daily run still works for this page when storage is disabled. */
+        }
+    }
+
+    function getDailyRun() {
+        var dateKey = localDateKey();
+        if (!dailyRunCache || dailyRunCache.date !== dateKey) {
+            dailyRunCache = {
+                date: dateKey,
+                games: buildDailyRun(dateKey)
+            };
+        }
+
+        var state = readDailyRunState(dateKey);
+        var games = dailyRunCache.games.map(function (game, index) {
+            return Object.assign({}, game, {
+                step: index + 1,
+                visited: !!state.visited[game.path]
+            });
+        });
+        var completedCount = games.filter(function (game) {
+            return game.visited;
+        }).length;
+        var nextGame = games.find(function (game) {
+            return !game.visited;
+        }) || null;
+
+        return {
+            date: dateKey,
+            games: games,
+            total: games.length,
+            completedCount: completedCount,
+            isComplete: games.length > 0 && completedCount === games.length,
+            started: completedCount > 0,
+            nextGame: nextGame
+        };
+    }
+
+    function registerCatalog(games) {
+        catalogCache = normalizeDailyCatalog(games);
+        dailyRunCache = null;
+        return getDailyRun();
+    }
+
+    function noteDailyRunVisit(gamePath) {
+        var path = pathFor(gamePath);
+        var before = getDailyRun();
+        var gameIndex = before.games.findIndex(function (game) {
+            return game.path === path;
+        });
+        if (gameIndex === -1) {
+            return { inRun: false };
+        }
+
+        var wasVisited = before.games[gameIndex].visited;
+        if (!wasVisited) {
+            var state = readDailyRunState(before.date);
+            state.visited[path] = Date.now();
+            var visitedCount = before.games.filter(function (game) {
+                return game.visited || game.path === path;
+            }).length;
+            if (visitedCount === before.total) state.completedAt = Date.now();
+            writeDailyRunState(state);
+            dailyRunCache = null;
+        }
+
+        var after = getDailyRun();
+        return {
+            inRun: true,
+            step: gameIndex + 1,
+            newlyVisited: !wasVisited,
+            completedNow: !before.isComplete && after.isComplete,
+            run: after
+        };
+    }
+
+    function trackDailyRunVisit(result, placement) {
+        if (!result || !result.inRun) return;
+        var selectedGame = result.run.games[result.step - 1];
+        if (result.newlyVisited) {
+            track("daily_run_game_click", {
+                step: result.step,
+                total: result.run.total,
+                clicked_game_title: selectedGame ? selectedGame.title : "",
+                clicked_game_path: selectedGame ? selectedGame.path : "",
+                placement: placement || "unknown"
+            });
+        }
+        if (result.completedNow) {
+            track("daily_run_complete", {
+                total: result.run.total,
+                placement: placement || "unknown"
+            });
+        }
+    }
+
+    function gameDestination(path) {
+        if (location.protocol === "file:") {
+            return "../../" + path.replace(/^\//, "") +
+                (path.endsWith(".html") ? "" : "/index.html");
+        }
+        return path;
+    }
+
+    function setNextButton(ui, href, label, icon, title) {
+        ui.next.href = href;
+        ui.next.firstElementChild.textContent = label;
+        ui.next.lastElementChild.textContent = icon;
+        ui.next.title = title;
+        ui.next.setAttribute("aria-label", title);
     }
 
     function gameKey(game) {
@@ -303,13 +521,13 @@
         };
     }
 
-    function showToast(ui, message) {
+    function showToast(ui, message, duration) {
         ui.toast.textContent = message;
         ui.toast.classList.add("show");
         clearTimeout(showToast.timer);
         showToast.timer = setTimeout(function () {
             ui.toast.classList.remove("show");
-        }, 2100);
+        }, duration || 2100);
     }
 
     function updateFavoriteButton(ui) {
@@ -357,21 +575,86 @@
         });
     }
 
-    function setupNavigation(games, ui) {
+    function setupNavigation(games, ui, dailyVisit) {
         var index = games.findIndex(function (game) {
             return game.path === currentGame.path;
         });
-        if (index !== -1) {
-            var nextGame = games[(index + 1) % games.length];
-            ui.next.href = location.protocol === "file:"
-                ? "../../" + nextGame.path.replace(/^\//, "") + (nextGame.path.endsWith(".html") ? "" : "/index.html")
-                : nextGame.path;
-            ui.next.setAttribute("aria-label", "Play " + nextGame.title);
-            ui.next.title = "Next: " + nextGame.title;
-            ui.next.addEventListener("click", function () {
-                recordOpen(nextGame);
-                track("next_game", { next_game_title: nextGame.title });
+        var nextGame = null;
+        var navigationSource = "catalog";
+        var dailyRun = dailyVisit && dailyVisit.inRun ? dailyVisit.run : null;
+
+        if (dailyRun) {
+            navigationSource = "daily_run";
+            if (dailyRun.isComplete || !dailyRun.nextGame) {
+                var arcadeHref = location.protocol === "file:"
+                    ? "../../index.html?view=games"
+                    : "/?view=games";
+                setNextButton(
+                    ui,
+                    arcadeHref,
+                    "Explore",
+                    "▦",
+                    "Daily Arcade Run complete — explore more games"
+                );
+                ui.next.dataset.source = "daily_run_complete";
+                return;
+            }
+            nextGame = dailyRun.nextGame;
+            setNextButton(
+                ui,
+                gameDestination(nextGame.path),
+                "Next " + nextGame.step + "/" + dailyRun.total,
+                "→",
+                "Next in Daily Arcade Run: " + nextGame.title
+            );
+        } else if (index !== -1) {
+            nextGame = games[(index + 1) % games.length];
+            setNextButton(
+                ui,
+                gameDestination(nextGame.path),
+                "Next",
+                "→",
+                "Next: " + nextGame.title
+            );
+        } else {
+            return;
+        }
+
+        ui.next.dataset.source = navigationSource;
+        ui.next.addEventListener("click", function () {
+            if (!nextGame) return;
+            recordOpen(nextGame);
+            track("next_game", {
+                next_game_title: cleanTitle(nextGame.title),
+                source: navigationSource
             });
+            if (navigationSource === "daily_run") {
+                var visit = noteDailyRunVisit(nextGame.path);
+                trackDailyRunVisit(visit, "game_bar_next");
+            }
+        });
+    }
+
+    function announceDailyRun(ui, dailyVisit) {
+        if (!dailyVisit || !dailyVisit.inRun || !dailyVisit.run) return;
+        var run = dailyVisit.run;
+        var noticeKey = DAILY_RUN_NOTICE_KEY + "." + run.date;
+        try {
+            if (sessionStorage.getItem(noticeKey) === String(run.completedCount)) return;
+            sessionStorage.setItem(noticeKey, String(run.completedCount));
+        } catch (error) {
+            /* A toast can still be shown when session storage is unavailable. */
+        }
+
+        if (run.isComplete) {
+            showToast(ui, "Daily Arcade Run complete! Tap Explore for more games.", 4200);
+        } else if (run.nextGame) {
+            showToast(
+                ui,
+                "Daily Arcade Run · " + run.completedCount + "/" + run.total +
+                    " · Next: " + run.nextGame.title,
+                4200
+            );
         }
     }
 
@@ -412,9 +695,15 @@
         track: track,
         pathFor: pathFor,
         normalizeGame: normalizeStoredGame,
-        recordOpen: function (game) {
+        registerCatalog: registerCatalog,
+        getDailyRun: getDailyRun,
+        recordOpen: function (game, details) {
             recordOpen(game);
-            track("game_click", { clicked_game_title: cleanTitle(game.title) });
+            track("game_click", Object.assign({
+                clicked_game_title: cleanTitle(game.title)
+            }, details || {}));
+            var visit = noteDailyRunVisit(game.path || game.url || game.title);
+            trackDailyRunVisit(visit, (details && details.placement) || "unknown");
         },
         toggleFavorite: function (game) {
             var selected = toggleFavorite(game);
@@ -448,6 +737,37 @@
     }
 
     function start() {
+        var ui = installBar();
+        installBodySpacing();
+        updateFavoriteButton(ui);
+
+        ui.favorite.addEventListener("click", function () {
+            var saved = toggleFavorite(currentGame);
+            updateFavoriteButton(ui);
+            showToast(ui, saved ? "Game saved" : "Removed from saved games");
+            track(saved ? "favorite_add" : "favorite_remove", {
+                game_title: currentGame.title
+            });
+        });
+
+        ui.replay.addEventListener("click", function () {
+            location.reload();
+        });
+
+        ui.share.addEventListener("click", function () {
+            shareCurrentGame(ui);
+        });
+
+        loadGames().then(function (games) {
+            registerCatalog(games);
+            var dailyVisit = noteDailyRunVisit(currentPath());
+            trackDailyRunVisit(dailyVisit, "direct_game_entry");
+            setupNavigation(games, ui, dailyVisit);
+            announceDailyRun(ui, dailyVisit);
+        }).catch(function () {
+            /* The basic game bar still works if the catalog cannot load. */
+        });
+
         setupEngagement();
     }
 }());

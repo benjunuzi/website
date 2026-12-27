@@ -4,7 +4,7 @@ window.BEN_GAMES_DATA = [
     "title": "number guessing",
     "goal": "guess the number in the least tries",
     "url": "games/number-guessing/index.html",
-    "category": "Sports"
+    "category": "Puzzle"
   },
   {
     "title": "football",
@@ -111,7 +111,7 @@ window.BEN_GAMES_DATA = [
   {
     "title": "coin clicker",
     "goal": "click as fast as you can",
-    "url": "/games/coin-clicker/index.html",
+    "url": "games/coin-clicker/index.html",
     "category": "Arcade"
   },
   {
@@ -365,6 +365,12 @@ window.BEN_GAMES_DATA = [
     "goal": "Beat the clock, charge your shots, and outscore the CPU keeper.",
     "url": "games/turbo-soccer/index.html",
     "category": "Sports"
+  },
+  {
+    "title": "Guess the Game",
+    "goal": "Reveal the cover, pick the title, and keep your daily streak alive.",
+    "url": "games/guess-the-game/index.html",
+    "category": "Puzzle"
   },
   {
     "title": "Pong",

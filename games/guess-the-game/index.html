@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#041f24">
+    <meta name="description" content="Guess the Game is a free daily browser puzzle. Reveal a cover, choose the title, and build your streak on Ben's Arcade.">
+    <meta property="og:title" content="Guess the Game | Ben's Arcade">
+    <meta property="og:description" content="Can you recognize the game before the cover is completely revealed?">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://benarcade.com/games/guess-the-game/">
+    <meta property="og:image" content="https://benarcade.com/assets/game-covers-v2/golden-goal.jpg">
+    <meta property="og:image:width" content="720">
+    <meta property="og:image:height" content="450">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://benarcade.com/games/guess-the-game/">
+    <link rel="icon" type="image/svg+xml" href="../../logo-mark.svg">
+    <link rel="icon" type="image/png" href="../../logo.png">
+    <link rel="apple-touch-icon" href="../../logo.png">
+    <title>Guess the Game — Daily Browser Puzzle | Ben's Arcade</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --ink: #f4fffc;
+            --muted: #a8c9c4;
+            --deep: #03171b;
+            --panel: rgba(5, 39, 43, 0.9);
+            --panel-strong: rgba(5, 47, 51, 0.97);
+            --line: rgba(139, 255, 224, 0.19);
+            --accent: #35e5b3;
+            --accent-light: #8cffdf;
+            --accent-dark: #082d2b;
+            --gold: #ffd76a;
+            --danger: #ff6b82;
+            --shadow: 0 24px 65px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            min-height: 100%;
+            background: var(--deep);
+        }
+
+        body {
+            min-height: 100dvh;
+            margin: 0;
+            overflow-x: hidden;
+            padding: max(14px, env(safe-area-inset-top)) 16px calc(86px + env(safe-area-inset-bottom));
+            color: var(--ink);
+            font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                radial-gradient(850px 540px at 14% -8%, rgba(53, 229, 179, 0.2), transparent 65%),
+                radial-gradient(720px 560px at 98% 24%, rgba(46, 144, 255, 0.16), transparent 66%),
+                linear-gradient(160deg, #062e32 0%, #041f24 48%, #031519 100%);
+            background-attachment: fixed;
+        }
+
+        button,
+        a {
+            font: inherit;
+        }
+
+        button {
+            color: inherit;
+        }
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 3px;
+        }
+
+        .ambient {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .ambient::before,
+        .ambient::after {
+            content: "";
+            position: absolute;
+            width: 270px;
+            aspect-ratio: 1;
+            border-radius: 44px;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.08;
+            filter: blur(1px) saturate(1.2);
+            transform: rotate(-15deg);
+        }
+
+        .ambient::before {
+            left: -105px;
+            top: 30%;
+            background-image: url("../../assets/game-covers-v2/pacman.jpg");
+        }
+
+        .ambient::after {
+            right: -115px;
+            top: 5%;
+            background-image: url("../../assets/game-covers-v2/golden-goal.jpg");
+            transform: rotate(14deg);
+        }
+
+        .shell {
+            width: min(100%, 1040px);
+            margin: 0 auto;
+        }
+
+        .screen[hidden],
+        [hidden] {
+            display: none !important;
+        }
+
+        .topbar {
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            flex: 0 0 38px;
+            border: 1px solid rgba(140, 255, 223, 0.48);
+            border-radius: 13px;
+            color: var(--accent-dark);
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            box-shadow: 0 8px 24px rgba(53, 229, 179, 0.25);
+            font-size: 20px;
+            letter-spacing: 0;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .icon-button {
+            display: inline-grid;
+            place-items: center;
+            width: 44px;
+            min-width: 44px;
+            height: 44px;
+            padding: 0;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: rgba(4, 33, 37, 0.82);
+            cursor: pointer;
+            font-size: 19px;
+            transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+        }
+
+        .game-title {
+            margin: 24px 0 0;
+            max-width: 680px;
+            font-size: clamp(39px, 8.5vw, 76px);
+            line-height: 0.91;
+            letter-spacing: -0.068em;
+            font-weight: 950;
+            text-wrap: balance;
+        }
+
+        .game-title .outline {
+            display: block;
+            color: transparent;
+            -webkit-text-stroke: 1.5px rgba(140, 255, 223, 0.72);
+            text-stroke: 1.5px rgba(140, 255, 223, 0.72);
+        }
+
+        .intro {
+            max-width: 590px;
+            margin: 18px 0 0;
+            color: var(--muted);
+            font-size: clamp(15px, 2.2vw, 18px);
+            line-height: 1.6;
+        }
+
+        .home-card {
+            display: grid;
+            gap: 20px;
+            margin-top: 28px;
+            padding: clamp(20px, 4vw, 34px);
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            background:
+                radial-gradient(520px 260px at 105% -20%, rgba(53, 229, 179, 0.2), transparent 65%),
+                var(--panel);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .daily-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .eyebrow {
+            margin: 0;
+            color: var(--accent-light);
+            font-size: 11px;
+            font-weight: 950;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .date-chip {
+            padding: 5px 9px;
+            border: 1px solid rgba(255, 215, 106, 0.24);
+            border-radius: 999px;
+            color: var(--gold);
+            background: rgba(255, 215, 106, 0.07);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .daily-title {
+            margin: 10px 0 0;
+            font-size: clamp(23px, 4vw, 34px);
+            letter-spacing: -0.035em;
+            line-height: 1.1;
+        }
+
+        .daily-copy {
+            margin: 8px 0 0;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .button-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .primary-button,
+        .secondary-button {
+            min-height: 54px;
+            border-radius: 16px;
+            padding: 12px 18px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            font-weight: 900;
+            transition: transform 0.16s ease, filter 0.16s ease, border-color 0.16s ease;
+        }
+
+        .primary-button {
+            color: var(--accent-dark);
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            box-shadow: 0 12px 29px rgba(53, 229, 179, 0.24);
+        }
+
+        .secondary-button {
+            border-color: var(--line);
+            background: rgba(3, 27, 30, 0.65);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+            margin-top: 22px;
+        }
+
+        .stat {
+            min-width: 0;
+            padding: 13px 10px;
+            border: 1px solid rgba(139, 255, 224, 0.13);
+            border-radius: 16px;
+            background: rgba(2, 24, 27, 0.43);
+            text-align: center;
+        }
+
+        .stat strong {
+            display: block;
+            color: var(--gold);
+            font-size: 23px;
+            line-height: 1;
+        }
+
+        .stat span {
+            display: block;
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 850;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+        }
+
+        .how-to {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .how-to-icon {
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            flex: 0 0 32px;
+            border-radius: 10px;
+            color: var(--accent-light);
+            background: rgba(53, 229, 179, 0.1);
+        }
+
+        .game-screen {
+            margin-top: 14px;
+        }
+
+        .game-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 13px;
+        }
+
+        .mode-block {
+            min-width: 0;
+        }
+
+        .mode-label {
+            color: var(--accent-light);
+            font-size: 10px;
+            font-weight: 950;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .round-label {
+            margin-top: 3px;
+            font-size: 19px;
+            font-weight: 900;
+        }
+
+        .score-block {
+            flex: 0 0 auto;
+            text-align: right;
+        }
+
+        .score-block strong {
+            display: block;
+            color: var(--gold);
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        .score-block span {
+            color: var(--muted);
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+        }
+
+        .round-dots {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .round-dot {
+            flex: 1;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .round-dot::after {
+            content: "";
+            display: block;
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            transition: width 0.24s ease;
+        }
+
+        .round-dot.done::after {
+            width: 100%;
+        }
+
+        .round-dot.current::after {
+            width: 50%;
+        }
+
+        .play-layout {
+            display: grid;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .play-layout > * {
+            min-width: 0;
+        }
+
+        .image-panel {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 16 / 10;
+            min-height: 210px;
+            border: 1px solid rgba(140, 255, 223, 0.2);
+            border-radius: 24px;
+            background:
+                linear-gradient(135deg, rgba(53, 229, 179, 0.14), rgba(35, 97, 255, 0.14)),
+                #03171b;
+            box-shadow: var(--shadow);
+            isolation: isolate;
+        }
+
+        #mysteryCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: filter 0.28s ease;
+        }
+
+        .image-panel::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg, transparent 50%, rgba(1, 12, 14, 0.7)),
+                radial-gradient(110% 80% at 50% 50%, transparent 42%, rgba(1, 12, 14, 0.47));
+        }
+
+        .image-shine {
+            position: absolute;
+            inset: -30%;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.22;
+            background: conic-gradient(from 40deg, transparent, rgba(255, 255, 255, 0.28), transparent 18%);
+            animation: sweep 7s linear infinite;
+        }
+
+        .image-topline {
+            position: absolute;
+            left: 13px;
+            right: 13px;
+            top: 13px;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .clarity-chip {
+            padding: 7px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            color: #fff;
+            background: rgba(1, 16, 18, 0.78);
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .attempts {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            background: rgba(1, 16, 18, 0.78);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .attempt-pip {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            box-shadow: 0 0 9px rgba(140, 255, 223, 0.55);
+        }
+
+        .attempt-pip.used {
+            background: rgba(255, 255, 255, 0.16);
+            box-shadow: none;
+        }
+
+        .image-caption {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            bottom: 13px;
+            z-index: 3;
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-align: center;
+        }
+
+        .answers-panel {
+            min-width: 0;
+            padding: 15px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .prompt {
+            margin: 0 0 12px;
+            font-size: 19px;
+            font-weight: 950;
+            letter-spacing: -0.02em;
+        }
+
+        .answer-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .answer-button {
+            position: relative;
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            gap: 9px;
+            min-height: 61px;
+            padding: 10px 11px;
+            border: 1px solid rgba(140, 255, 223, 0.16);
+            border-radius: 15px;
+            color: var(--ink);
+            background: rgba(2, 24, 27, 0.65);
+            cursor: pointer;
+            text-align: left;
+            transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+        }
+
+        .answer-key {
+            display: grid;
+            place-items: center;
+            width: 25px;
+            height: 25px;
+            flex: 0 0 25px;
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            border-radius: 8px;
+            color: var(--muted);
+            background: rgba(255, 255, 255, 0.04);
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        .answer-text {
+            min-width: 0;
+            font-size: 13px;
+            font-weight: 850;
+            line-height: 1.18;
+            overflow-wrap: anywhere;
+        }
+
+        .answer-button.correct {
+            border-color: rgba(53, 229, 179, 0.88);
+            color: #041714;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            animation: correct-pulse 0.42s ease;
+        }
+
+        .answer-button.correct .answer-key {
+            border-color: rgba(4, 23, 20, 0.2);
+            color: #041714;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .answer-button.wrong {
+            border-color: rgba(255, 107, 130, 0.72);
+            color: #ffdce1;
+            background: rgba(107, 19, 35, 0.52);
+            animation: wrong-shake 0.28s ease;
+        }
+
+        .answer-button:disabled {
+            cursor: default;
+            opacity: 0.58;
+        }
+
+        .answer-button.correct:disabled,
+        .answer-button.wrong:disabled {
+            opacity: 1;
+        }
+
+        .game-status {
+            min-height: 42px;
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            color: var(--muted);
+            background: rgba(0, 0, 0, 0.13);
+            font-size: 12px;
+            font-weight: 750;
+            line-height: 1.45;
+        }
+
+        .game-status.good {
+            color: var(--accent-light);
+            background: rgba(53, 229, 179, 0.08);
+        }
+
+        .game-status.bad {
+            color: #ffb0bd;
+            background: rgba(255, 107, 130, 0.08);
+        }
+
+        .result-screen {
+            margin-top: 18px;
+        }
+
+        .result-card {
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 30px;
+            background:
+                radial-gradient(560px 320px at 50% -20%, rgba(53, 229, 179, 0.2), transparent 65%),
+                var(--panel-strong);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .result-hero {
+            padding: clamp(25px, 6vw, 46px) clamp(18px, 5vw, 42px) 22px;
+        }
+
+        .result-icon {
+            display: grid;
+            place-items: center;
+            width: 74px;
+            height: 74px;
+            margin: 0 auto 17px;
+            border: 1px solid rgba(255, 215, 106, 0.34);
+            border-radius: 24px;
+            background: rgba(255, 215, 106, 0.09);
+            font-size: 38px;
+            transform: rotate(-4deg);
+        }
+
+        .result-title {
+            margin: 0;
+            font-size: clamp(31px, 6vw, 48px);
+            line-height: 1;
+            letter-spacing: -0.055em;
+        }
+
+        .result-subtitle {
+            margin: 10px auto 0;
+            max-width: 500px;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .result-score {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 7px;
+            margin: 20px 0 5px;
+        }
+
+        .result-score strong {
+            color: var(--gold);
+            font-size: clamp(57px, 12vw, 86px);
+            line-height: 0.92;
+            letter-spacing: -0.075em;
+        }
+
+        .result-score span {
+            color: var(--muted);
+            font-size: 16px;
+            font-weight: 850;
+        }
+
+        .result-grid {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin: 20px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .result-tile {
+            display: grid;
+            place-items: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            font-size: 22px;
+            font-weight: 900;
+        }
+
+        .result-tile.first {
+            color: #06201a;
+            background: var(--accent);
+        }
+
+        .result-tile.second {
+            color: #241c05;
+            background: var(--gold);
+        }
+
+        .result-tile.third {
+            color: #2e1804;
+            background: #ffad54;
+        }
+
+        .result-tile.miss {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .result-actions {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 10px;
+            padding: 0 clamp(18px, 5vw, 42px) 28px;
+        }
+
+        .result-actions .wide {
+            grid-column: 1 / -1;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-top: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+            margin-top: 5px;
+        }
+
+        .result-stat {
+            padding: 16px 8px;
+        }
+
+        .result-stat + .result-stat {
+            border-left: 1px solid var(--line);
+        }
+
+        .result-stat strong {
+            display: block;
+            font-size: 23px;
+            line-height: 1;
+        }
+
+        .result-stat span {
+            display: block;
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .footer-note {
+            margin: 17px 4px 0;
+            color: rgba(168, 201, 196, 0.68);
+            font-size: 11px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .confetti {
+            position: fixed;
+            inset: 0;
+            z-index: 900;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            top: -20px;
+            width: 9px;
+            height: 15px;
+            border-radius: 2px;
+            animation: confetti-fall 2.4s cubic-bezier(0.17, 0.66, 0.36, 1) forwards;
+        }
+
+        .help-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: grid;
+            place-items: center;
+            padding: 16px;
+            background: rgba(0, 8, 10, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .help-card {
+            width: min(100%, 500px);
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: var(--panel-strong);
+            box-shadow: var(--shadow);
+        }
+
+        .help-card h2 {
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: -0.04em;
+        }
+
+        .help-card ol {
+            margin: 17px 0;
+            padding-left: 21px;
+            color: var(--muted);
+            line-height: 1.62;
+        }
+
+        .help-card li + li {
+            margin-top: 8px;
+        }
+
+        .help-card .primary-button {
+            width: 100%;
+        }
+
+        @keyframes sweep {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes correct-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.025); }
+        }
+
+        @keyframes wrong-shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translate3d(var(--drift), 110vh, 0) rotate(720deg);
+                opacity: 0.1;
+            }
+        }
+
+        @media (min-width: 760px) {
+            body {
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+
+            .home-card {
+                grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+                align-items: center;
+            }
+
+            .home-card .button-row,
+            .home-card .how-to {
+                grid-column: 2;
+            }
+
+            .home-card .button-row {
+                grid-row: 1;
+            }
+
+            .home-card .how-to {
+                grid-row: 2;
+                margin-top: 0;
+            }
+
+            .home-card .daily-block {
+                grid-column: 1;
+                grid-row: 1 / span 2;
+            }
+
+            .play-layout {
+                grid-template-columns: minmax(0, 1.18fr) minmax(315px, 0.82fr);
+                align-items: stretch;
+            }
+
+            .image-panel {
+                min-height: 380px;
+            }
+
+            .answers-panel {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                padding: 20px;
+            }
+
+            .answer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .answer-button {
+                min-height: 64px;
+            }
+        }
+
+        @media (max-width: 430px) {
+            body {
+                padding-left: 11px;
+                padding-right: 11px;
+            }
+
+            .brand-label {
+                display: none;
+            }
+
+            .game-title {
+                margin-top: 18px;
+            }
+
+            .home-card {
+                padding: 18px;
+                border-radius: 23px;
+            }
+
+            .button-row,
+            .result-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .result-actions .wide {
+                grid-column: auto;
+            }
+
+            .image-panel {
+                min-height: 0;
+                border-radius: 19px;
+            }
+
+            .answers-panel {
+                padding: 12px;
+                border-radius: 19px;
+            }
+
+            .answer-button {
+                min-height: 58px;
+                padding: 9px;
+            }
+
+            .answer-text {
+                font-size: 12px;
+            }
+
+            .stats {
+                gap: 6px;
+            }
+
+            .stat {
+                padding: 12px 4px;
+            }
+        }
+
+        @media (hover: hover) {
+            .icon-button:hover,
+            .secondary-button:hover {
+                border-color: rgba(140, 255, 223, 0.45);
+                background: rgba(7, 60, 64, 0.94);
+            }
+
+            .primary-button:hover,
+            .secondary-button:hover,
+            .icon-button:hover {
+                transform: translateY(-2px);
+            }
+
+            .answer-button:not(:disabled):hover {
+                border-color: rgba(140, 255, 223, 0.48);
+                background: rgba(7, 60, 64, 0.9);
+                transform: translateY(-1px);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient" aria-hidden="true"></div>
+
+    <main class="shell">
+        <header class="topbar">
+            <a class="brand" href="../../index.html?view=games" aria-label="Back to Ben's Arcade">
+                <span class="brand-mark" aria-hidden="true">?</span>
+                <span class="brand-label">Ben's Arcade</span>
+            </a>
+            <div class="top-actions">
+                <button class="icon-button" id="soundButton" type="button" aria-label="Mute sound" aria-pressed="false" title="Sound">🔊</button>
+                <button class="icon-button" id="helpButton" type="button" aria-label="How to play" title="How to play">?</button>
+            </div>
+        </header>
+
+        <section class="screen" id="homeScreen" aria-labelledby="homeTitle">
+            <h1 class="game-title" id="homeTitle">Guess <span class="outline">the Game</span></h1>
+            <p class="intro">A cover is hiding behind the pixels. Name it before the picture comes fully into focus.</p>
+
+            <div class="home-card">
+                <div class="daily-block">
+                    <div class="daily-heading">
+                        <p class="eyebrow">Daily puzzle</p>
+                        <span class="date-chip" id="dateChip"></span>
+                    </div>
+                    <h2 class="daily-title" id="dailyTitle">Five covers. Three guesses each.</h2>
+                    <p class="daily-copy" id="dailyCopy">Everyone gets the same challenge. Finish the set to extend your daily streak.</p>
+                </div>
+
+                <div class="button-row">
+                    <button class="primary-button" id="dailyButton" type="button">Play daily</button>
+                    <button class="secondary-button" id="practiceButton" type="button">Practice</button>
+                </div>
+
+                <div class="how-to">
+                    <span class="how-to-icon" aria-hidden="true">💡</span>
+                    <span>Each wrong answer makes the cover clearer. Solve it earlier for more points.</span>
+                </div>
+            </div>
+
+            <div class="stats" aria-label="Your game statistics">
+                <div class="stat"><strong id="streakStat">0</strong><span>Daily streak</span></div>
+                <div class="stat"><strong id="bestStat">0</strong><span>Best score</span></div>
+                <div class="stat"><strong id="playedStat">0</strong><span>Rounds won</span></div>
+            </div>
+
+            <p class="footer-note">Daily progress and high scores are saved on this device. No sign-in needed.</p>
+        </section>
+
+        <section class="screen game-screen" id="gameScreen" aria-labelledby="roundLabel" hidden>
+            <div class="game-head">
+                <div class="mode-block">
+                    <div class="mode-label" id="modeLabel">Daily challenge</div>
+                    <div class="round-label" id="roundLabel">Cover 1 of 5</div>
+                </div>
+                <div class="score-block" aria-live="polite">
+                    <strong id="scoreLabel">0</strong>
+                    <span>Points</span>
+                </div>
+            </div>
+
+            <div class="round-dots" id="roundDots" aria-hidden="true">
+                <span class="round-dot current"></span>
+                <span class="round-dot"></span>
+                <span class="round-dot"></span>
+                <span class="round-dot"></span>
+                <span class="round-dot"></span>
+            </div>
+
+            <div class="play-layout">
+                <div class="image-panel">
+                    <canvas id="mysteryCanvas" width="720" height="450" aria-label="Pixelated mystery game cover"></canvas>
+                    <div class="image-shine" aria-hidden="true"></div>
+                    <div class="image-topline">
+                        <span class="clarity-chip" id="clarityChip">Cover 8% clear</span>
+                        <span class="attempts" id="attemptPips" aria-label="3 guesses remaining">
+                            <span class="attempt-pip"></span>
+                            <span class="attempt-pip"></span>
+                            <span class="attempt-pip"></span>
+                        </span>
+                    </div>
+                    <div class="image-caption" id="imageCaption">Which game is hiding here?</div>
+                </div>
+
+                <div class="answers-panel">
+                    <h2 class="prompt">Pick the game title</h2>
+                    <div class="answer-grid" id="answerGrid"></div>
+                    <div class="game-status" id="gameStatus" role="status" aria-live="polite">Take your best guess.</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="screen result-screen" id="resultScreen" aria-labelledby="resultTitle" hidden>
+            <div class="result-card">
+                <div class="result-hero">
+                    <div class="result-icon" id="resultIcon" aria-hidden="true">🏆</div>
+                    <h1 class="result-title" id="resultTitle">Puzzle complete</h1>
+                    <p class="result-subtitle" id="resultSubtitle">You know your arcade covers.</p>
+                    <div class="result-score">
+                        <strong id="finalScore">0</strong>
+                        <span>/ 600</span>
+                    </div>
+                    <ul class="result-grid" id="resultGrid" aria-label="Round results"></ul>
+                </div>
+
+                <div class="result-stats">
+                    <div class="result-stat"><strong id="resultStreak">0</strong><span>Streak</span></div>
+                    <div class="result-stat"><strong id="resultBest">0</strong><span>Personal best</span></div>
+                    <div class="result-stat"><strong id="resultPerfect">0</strong><span>First-guess wins</span></div>
+                </div>
+
+                <div class="result-actions">
+                    <button class="primary-button wide" id="copyButton" type="button">Copy result</button>
+                    <button class="secondary-button" id="replayButton" type="button">Practice again</button>
+                    <button class="secondary-button" id="homeButton" type="button">Home</button>
+                </div>
+            </div>
+            <p class="footer-note" id="nextDailyNote">A new daily puzzle arrives tomorrow.</p>
+        </section>
+    </main>
+
+    <div class="help-backdrop" id="helpDialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+        <div class="help-card">
+            <h2 id="helpTitle">How to play</h2>
+            <ol>
+                <li>A game cover begins hidden behind large pixels.</li>
+                <li>Choose one of four titles before the reveal gets clearer.</li>
+                <li>You have three guesses. A correct first guess earns 120 points.</li>
+                <li>Finish all five covers to complete the daily puzzle and build your streak.</li>
+            </ol>
+            <p class="daily-copy">On a keyboard, press 1–4 to choose an answer.</p>
+            <button class="primary-button" id="closeHelpButton" type="button">Got it</button>
+        </div>
+    </div>
+
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+    <script>
+    (function () {
+        "use strict";
+
+        const GAME_POOL = [
+            { title: "Golden Goal", slug: "golden-goal" },
+            { title: "Soccer Game V2", slug: "soccer-game-v2" },
+            { title: "FC27", slug: "fc27" },
+            { title: "1v1 Soccer", slug: "1v1-soccer" },
+            { title: "Slime Soccer", slug: "slime-soccer" },
+            { title: "Soccer", slug: "soccer" },
+            { title: "Basketball", slug: "basketball" },
+            { title: "Hyper Hoop Master", slug: "hyper-hoop-master" },
+            { title: "Retro Hoop Shootout", slug: "retro-hoop-shootout" },
+            { title: "Cool Baseball", slug: "cool-baseball" },
+            { title: "Pool Game", slug: "pool-game" },
+            { title: "Golf", slug: "golf" },
+            { title: "Dodgeball", slug: "dodgeball" },
+            { title: "Boxing Tournament", slug: "boxing-tournament" },
+            { title: "Football Throwdown", slug: "football-throwdown" },
+            { title: "Touchdown Blitz", slug: "touchdown-blitz" },
+            { title: "Retro Tennis Game", slug: "retro-tennis-game" },
+            { title: "Retro Ping Pong", slug: "retro-ping-pong" },
+            { title: "Ping Pong", slug: "ping-pong" },
+            { title: "Pong Arena", slug: "pong-arena" },
+            { title: "Neon Air Hockey", slug: "neon-air-hockey" },
+            { title: "Neon Air Hockey Championship", slug: "neon-air-hockey-championshipneon" },
+            { title: "Nitro-Racer", slug: "nitro-racer" },
+            { title: "F1", slug: "f1" },
+            { title: "Go-Kart", slug: "go-kart" },
+            { title: "Pit Crew: Driver's Orders", slug: "pit-crew-driver-s-orders" },
+            { title: "Pacman", slug: "pacman" },
+            { title: "Classic Snake", slug: "classic-snake" },
+            { title: "Flappy Bird", slug: "flappy-bird" },
+            { title: "Neon Flappy", slug: "neon-flappy" },
+            { title: "Endless Runner", slug: "endless-runner" },
+            { title: "Cosmic Defender", slug: "cosmic-defender" },
+            { title: "Fighter-Ship", slug: "fighter-ship" },
+            { title: "Mini-Strike", slug: "mini-strike" },
+            { title: "Street Brawler", slug: "street-brawler" },
+            { title: "Neon Brick Breaker", slug: "neon-brick-breaker" },
+            { title: "Color Echo", slug: "color-echo" },
+            { title: "Piano Tiles", slug: "piano-tiles" },
+            { title: "Music Studio", slug: "music-studio" },
+            { title: "Coin Clicker", slug: "coin-clicker" },
+            { title: "Hide and Seek", slug: "hide-and-seek" },
+            { title: "Space Adventure", slug: "space-adventure" },
+            { title: "Retro Arcade", slug: "retro-arcade" },
+            { title: "Fruit Catch Frenzy", slug: "fruit-catch-frenzy" },
+            { title: "Dog Food Run", slug: "dog-food-run" },
+            { title: "Neon Horizon", slug: "neon-horizon" },
+            { title: "Number Guessing", slug: "number-guessing" },
+            { title: "Fast Hands", slug: "fast-hands" }
+        ].map(game => Object.assign({}, game, {
+            src: "../../assets/game-covers-v2/" + game.slug + ".jpg"
+        }));
+
+        const STORAGE = {
+            daily: "benGuessGameDaily.v2",
+            stats: "benGuessGameStats.v2",
+            sound: "benGuessGameMuted.v2"
+        };
+        const TOTAL_ROUNDS = 5;
+        const POINTS = [120, 80, 40];
+        const CLARITY = [8, 24, 52, 100];
+        const PIXEL_SIZES = [24, 40, 72, 240];
+
+        const screens = {
+            home: document.getElementById("homeScreen"),
+            game: document.getElementById("gameScreen"),
+            result: document.getElementById("resultScreen")
+        };
+        const mysteryCanvas = document.getElementById("mysteryCanvas");
+        const mysteryContext = mysteryCanvas.getContext("2d");
+        const answerGrid = document.getElementById("answerGrid");
+        const gameStatus = document.getElementById("gameStatus");
+        const helpDialog = document.getElementById("helpDialog");
+        const dailyButton = document.getElementById("dailyButton");
+        const soundButton = document.getElementById("soundButton");
+
+        let state = null;
+        let nextTimer = null;
+        let muted = readJson(STORAGE.sound, false) === true;
+        let audioContext = null;
+        let imageCache = new Map();
+        let lastFocusedElement = null;
+
+        function readJson(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (error) {
+                return fallback;
+            }
+        }
+
+        function writeJson(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (error) {
+                /* The game remains playable when storage is disabled. */
+            }
+        }
+
+        function clone(value) {
+            return JSON.parse(JSON.stringify(value));
+        }
+
+        function hashString(value) {
+            let hash = 2166136261;
+            for (let index = 0; index < value.length; index += 1) {
+                hash ^= value.charCodeAt(index);
+                hash = Math.imul(hash, 16777619);
+            }
+            return hash >>> 0;
+        }
+
+        function mulberry32(seed) {
+            return function () {
+                let value = seed += 0x6D2B79F5;
+                value = Math.imul(value ^ (value >>> 15), value | 1);
+                value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+                return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        function shuffle(items, random) {
+            const copy = items.slice();
+            for (let index = copy.length - 1; index > 0; index -= 1) {
+                const pick = Math.floor(random() * (index + 1));
+                const temporary = copy[index];
+                copy[index] = copy[pick];
+                copy[pick] = temporary;
+            }
+            return copy;
+        }
+
+        function pad(value) {
+            return String(value).padStart(2, "0");
+        }
+
+        function dateKey(date) {
+            const target = date || new Date();
+            return target.getFullYear() + "-" + pad(target.getMonth() + 1) + "-" + pad(target.getDate());
+        }
+
+        function yesterdayKey() {
+            const date = new Date();
+            date.setDate(date.getDate() - 1);
+            return dateKey(date);
+        }
+
+        function formatDate(date) {
+            return new Intl.DateTimeFormat(undefined, {
+                month: "short",
+                day: "numeric"
+            }).format(date || new Date());
+        }
+
+        function getStats() {
+            const saved = readJson(STORAGE.stats, {});
+            return {
+                streak: Number(saved.streak) || 0,
+                lastDailyDate: typeof saved.lastDailyDate === "string" ? saved.lastDailyDate : "",
+                bestDaily: Number(saved.bestDaily) || 0,
+                bestPractice: Number(saved.bestPractice) || 0,
+                roundsWon: Number(saved.roundsWon) || 0
+            };
+        }
+
+        function saveStats(stats) {
+            writeJson(STORAGE.stats, stats);
+            renderStats();
+        }
+
+        function renderStats() {
+            const stats = getStats();
+            document.getElementById("streakStat").textContent = stats.streak;
+            document.getElementById("bestStat").textContent = Math.max(stats.bestDaily, stats.bestPractice);
+            document.getElementById("playedStat").textContent = stats.roundsWon;
+        }
+
+        function createQuestions(seed, mode) {
+            const random = mulberry32(hashString(seed));
+            const deck = shuffle(GAME_POOL, random);
+            const chosen = deck.slice(0, TOTAL_ROUNDS);
+            return chosen.map((game, questionIndex) => {
+                const distractors = deck
+                    .filter(candidate => candidate.title !== game.title)
+                    .slice(questionIndex * 3, questionIndex * 3 + 3);
+                return {
+                    game,
+                    options: shuffle([game].concat(distractors), random)
+                };
+            });
+        }
+
+        function freshGame(mode) {
+            const daily = mode === "daily";
+            const today = dateKey();
+            const seed = daily ? "guess-the-game:" + today : "practice:" + Date.now() + ":" + Math.random();
+            return {
+                mode,
+                seed,
+                date: daily ? today : "",
+                questions: createQuestions(seed, mode),
+                current: 0,
+                attempts: 3,
+                score: 0,
+                roundScore: 0,
+                results: [],
+                wrongOptions: [],
+                locked: false,
+                completed: false,
+                startedAt: Date.now()
+            };
+        }
+
+        function saveDaily() {
+            if (!state || state.mode !== "daily") return;
+            writeJson(STORAGE.daily, state);
+        }
+
+        function validDailyGame(saved) {
+            return !!(
+                saved &&
+                saved.mode === "daily" &&
+                saved.date === dateKey() &&
+                Array.isArray(saved.questions) &&
+                saved.questions.length === TOTAL_ROUNDS &&
+                Array.isArray(saved.results) &&
+                Number.isInteger(saved.current) &&
+                saved.current >= 0 &&
+                saved.current <= TOTAL_ROUNDS &&
+                saved.results.length === saved.current
+            );
+        }
+
+        function showScreen(name) {
+            Object.keys(screens).forEach(key => {
+                screens[key].hidden = key !== name;
+            });
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function setStatus(message, tone) {
+            gameStatus.textContent = message;
+            gameStatus.className = "game-status" + (tone ? " " + tone : "");
+        }
+
+        function playTone(kind) {
+            if (muted) return;
+            try {
+                if (!audioContext) {
+                    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtor) return;
+                    audioContext = new AudioCtor();
+                }
+                if (audioContext.state === "suspended") audioContext.resume();
+                const now = audioContext.currentTime;
+                const frequencies = kind === "good" ? [440, 660, 880] : [220, 175];
+                frequencies.forEach((frequency, index) => {
+                    const oscillator = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    oscillator.type = kind === "good" ? "sine" : "triangle";
+                    oscillator.frequency.setValueAtTime(frequency, now + index * 0.075);
+                    gain.gain.setValueAtTime(0.0001, now + index * 0.075);
+                    gain.gain.exponentialRampToValueAtTime(0.055, now + index * 0.075 + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.075 + 0.16);
+                    oscillator.connect(gain);
+                    gain.connect(audioContext.destination);
+                    oscillator.start(now + index * 0.075);
+                    oscillator.stop(now + index * 0.075 + 0.18);
+                });
+            } catch (error) {
+                /* Audio is optional. */
+            }
+        }
+
+        function updateSoundButton() {
+            soundButton.textContent = muted ? "🔇" : "🔊";
+            soundButton.setAttribute("aria-pressed", String(muted));
+            soundButton.setAttribute("aria-label", muted ? "Turn sound on" : "Mute sound");
+        }
+
+        function loadImage(source) {
+            if (imageCache.has(source)) return imageCache.get(source);
+            const promise = new Promise((resolve, reject) => {
+                const image = new Image();
+                image.decoding = "async";
+                image.onload = () => resolve(image);
+                image.onerror = () => reject(new Error("Could not load " + source));
+                image.src = source;
+            });
+            imageCache.set(source, promise);
+            return promise;
+        }
+
+        function drawPlaceholder() {
+            const gradient = mysteryContext.createLinearGradient(0, 0, 720, 450);
+            gradient.addColorStop(0, "#0a625b");
+            gradient.addColorStop(1, "#15325c");
+            mysteryContext.fillStyle = gradient;
+            mysteryContext.fillRect(0, 0, 720, 450);
+            mysteryContext.fillStyle = "rgba(255,255,255,.75)";
+            mysteryContext.font = "900 72px sans-serif";
+            mysteryContext.textAlign = "center";
+            mysteryContext.textBaseline = "middle";
+            mysteryContext.fillText("?", 360, 225);
+        }
+
+        function drawMystery(image, stage) {
+            const size = PIXEL_SIZES[Math.min(stage, PIXEL_SIZES.length - 1)];
+            if (!image) {
+                drawPlaceholder();
+                return;
+            }
+
+            if (stage >= 3) {
+                mysteryContext.imageSmoothingEnabled = true;
+                mysteryContext.imageSmoothingQuality = "high";
+                mysteryContext.clearRect(0, 0, 720, 450);
+                mysteryContext.drawImage(image, 0, 0, 720, 450);
+                return;
+            }
+
+            const workCanvas = document.createElement("canvas");
+            workCanvas.width = size;
+            workCanvas.height = Math.round(size * 450 / 720);
+            const workContext = workCanvas.getContext("2d");
+            workContext.imageSmoothingEnabled = true;
+            workContext.drawImage(image, 0, 0, workCanvas.width, workCanvas.height);
+
+            mysteryContext.imageSmoothingEnabled = false;
+            mysteryContext.clearRect(0, 0, 720, 450);
+            mysteryContext.drawImage(workCanvas, 0, 0, 720, 450);
+
+            mysteryContext.fillStyle = "rgba(0, 20, 22, " + (0.34 - stage * 0.1) + ")";
+            mysteryContext.fillRect(0, 0, 720, 450);
+        }
+
+        function renderMystery(stage) {
+            const current = state && state.questions[state.current];
+            if (!current) {
+                drawPlaceholder();
+                return;
+            }
+
+            const requestedRound = state.current;
+            drawPlaceholder();
+            loadImage(current.game.src)
+                .then(image => {
+                    if (state && state.current === requestedRound) drawMystery(image, stage);
+                    if (state) {
+                        const next = state.questions[state.current + 1];
+                        if (next) loadImage(next.game.src).catch(() => {});
+                    }
+                })
+                .catch(() => {
+                    if (state && state.current === requestedRound) {
+                        drawPlaceholder();
+                        setStatus("The cover could not load, but you can still guess from the choices.", "bad");
+                    }
+                });
+        }
+
+        function renderRoundDots() {
+            const dots = document.getElementById("roundDots").children;
+            Array.from(dots).forEach((dot, index) => {
+                dot.className = "round-dot";
+                if (index < state.current) dot.classList.add("done");
+                if (index === state.current) dot.classList.add("current");
+            });
+        }
+
+        function renderAttempts() {
+            const pips = document.getElementById("attemptPips");
+            Array.from(pips.querySelectorAll(".attempt-pip")).forEach((pip, index) => {
+                pip.classList.toggle("used", index >= state.attempts);
+            });
+            pips.setAttribute("aria-label", state.attempts + (state.attempts === 1 ? " guess remaining" : " guesses remaining"));
+        }
+
+        function renderQuestion() {
+            if (!state) return;
+            showScreen("game");
+            const question = state.questions[state.current];
+            if (!question) {
+                finishGame();
+                return;
+            }
+            state.roundScore = 0;
+            state.wrongOptions = [];
+            state.locked = false;
+            state.attempts = 3;
+            const startingStage = 0;
+
+            document.getElementById("modeLabel").textContent = state.mode === "daily" ? "Daily challenge" : "Practice run";
+            document.getElementById("roundLabel").textContent = "Cover " + (state.current + 1) + " of " + TOTAL_ROUNDS;
+            document.getElementById("scoreLabel").textContent = state.score;
+            document.getElementById("clarityChip").textContent = "Cover " + CLARITY[startingStage] + "% clear";
+            document.getElementById("imageCaption").textContent = "Which game is hiding here?";
+            renderRoundDots();
+            renderAttempts();
+            renderMystery(startingStage);
+
+            answerGrid.innerHTML = "";
+            question.options.forEach((option, index) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "answer-button";
+                button.dataset.title = option.title;
+                button.setAttribute("aria-label", (index + 1) + ". " + option.title);
+                button.innerHTML = '<span class="answer-key">' + (index + 1) + '</span><span class="answer-text"></span>';
+                button.querySelector(".answer-text").textContent = option.title;
+                button.addEventListener("click", () => chooseAnswer(option));
+                answerGrid.appendChild(button);
+            });
+
+            setStatus("Take your best guess. A wrong answer reveals more of the cover.", "");
+            saveDaily();
+        }
+
+        function currentQuestion() {
+            return state && state.questions[state.current];
+        }
+
+        function chooseAnswer(option) {
+            if (!state || state.locked || state.completed) return;
+            const question = currentQuestion();
+            if (!question) return;
+            const isCorrect = option.title === question.game.title;
+            const button = Array.from(answerGrid.children).find(candidate => candidate.dataset.title === option.title);
+            if (!button || button.disabled) return;
+
+            if (isCorrect) {
+                state.locked = true;
+                state.roundScore = POINTS[Math.max(0, 3 - state.attempts)] || 0;
+                state.score += state.roundScore;
+                document.getElementById("scoreLabel").textContent = state.score;
+                button.classList.add("correct");
+                button.disabled = true;
+                Array.from(answerGrid.children).forEach(candidate => {
+                    if (candidate !== button) candidate.disabled = true;
+                });
+                document.getElementById("imageCaption").textContent = question.game.title;
+                document.getElementById("clarityChip").textContent = "Cover revealed";
+                setStatus("Correct! " + question.game.title + " +" + state.roundScore + " points.", "good");
+                playTone("good");
+                state.results.push({
+                    title: question.game.title,
+                    guesses: 4 - state.attempts,
+                    points: state.roundScore
+                });
+                state.current += 1;
+                saveDaily();
+                nextTimer = window.setTimeout(nextRound, 950);
+                return;
+            }
+
+            button.classList.add("wrong");
+            button.disabled = true;
+            state.wrongOptions.push(option.title);
+            state.attempts -= 1;
+            playTone("bad");
+            renderAttempts();
+
+            if (state.attempts > 0) {
+                const stage = 3 - state.attempts;
+                document.getElementById("clarityChip").textContent = "Cover " + CLARITY[stage] + "% clear";
+                setStatus("Not it. " + state.attempts + (state.attempts === 1 ? " guess left." : " guesses left."), "bad");
+                renderMystery(stage);
+                saveDaily();
+                return;
+            }
+
+            state.locked = true;
+            Array.from(answerGrid.children).forEach(candidate => {
+                candidate.disabled = true;
+                if (candidate.dataset.title === question.game.title) candidate.classList.add("correct");
+            });
+            document.getElementById("imageCaption").textContent = question.game.title;
+            document.getElementById("clarityChip").textContent = "Cover revealed";
+            setStatus("Out of guesses. It was " + question.game.title + ".", "bad");
+            renderMystery(3);
+            state.results.push({
+                title: question.game.title,
+                guesses: 3,
+                points: 0,
+                missed: true
+            });
+            state.current += 1;
+            saveDaily();
+            nextTimer = window.setTimeout(nextRound, 1450);
+        }
+
+        function nextRound() {
+            clearTimeout(nextTimer);
+            nextTimer = null;
+            if (!state) return;
+            if (state.current >= TOTAL_ROUNDS) {
+                finishGame();
+                return;
+            }
+            renderQuestion();
+        }
+
+        function finishGame() {
+            state.completed = true;
+            const stats = getStats();
+            const solved = state.results.filter(result => !result.missed).length;
+            stats.roundsWon += solved;
+
+            if (state.mode === "daily") {
+                stats.bestDaily = Math.max(stats.bestDaily, state.score);
+                if (stats.lastDailyDate !== state.date) {
+                    stats.streak = stats.lastDailyDate === yesterdayKey() ? stats.streak + 1 : 1;
+                    stats.lastDailyDate = state.date;
+                }
+                writeJson(STORAGE.daily, state);
+            } else {
+                stats.bestPractice = Math.max(stats.bestPractice, state.score);
+            }
+            saveStats(stats);
+            renderResult(state);
+        }
+
+        function renderResult(gameState) {
+            showScreen("result");
+            const stats = getStats();
+            const solved = gameState.results.filter(result => !result.missed).length;
+            const firstGuesses = gameState.results.filter(result => !result.missed && result.guesses === 1).length;
+            const best = gameState.mode === "daily" ? stats.bestDaily : stats.bestPractice;
+            const dailyComplete = gameState.mode === "daily";
+
+            document.getElementById("resultIcon").textContent = solved === TOTAL_ROUNDS ? "🏆" : solved > 0 ? "🎯" : "🧩";
+            document.getElementById("resultTitle").textContent = solved === TOTAL_ROUNDS ? "Perfect focus!" : solved > 0 ? "Puzzle complete" : "Puzzle finished";
+            document.getElementById("resultSubtitle").textContent = solved === TOTAL_ROUNDS
+                ? "Every cover solved. Your arcade knowledge is sharp."
+                : "You solved " + solved + " of " + TOTAL_ROUNDS + " covers. A new daily puzzle is waiting tomorrow.";
+            document.getElementById("finalScore").textContent = gameState.score;
+            document.getElementById("resultStreak").textContent = dailyComplete ? stats.streak : "—";
+            document.getElementById("resultBest").textContent = best;
+            document.getElementById("resultPerfect").textContent = firstGuesses;
+
+            const resultGrid = document.getElementById("resultGrid");
+            resultGrid.innerHTML = "";
+            gameState.results.forEach(result => {
+                const item = document.createElement("li");
+                let className = "miss";
+                let symbol = "×";
+                if (!result.missed && result.guesses === 1) {
+                    className = "first";
+                    symbol = "1";
+                } else if (!result.missed && result.guesses === 2) {
+                    className = "second";
+                    symbol = "2";
+                } else if (!result.missed) {
+                    className = "third";
+                    symbol = "3";
+                }
+                item.className = "result-tile " + className;
+                item.textContent = symbol;
+                item.title = result.title + " — " + (result.missed ? "missed" : "guessed in " + result.guesses);
+                resultGrid.appendChild(item);
+            });
+
+            document.getElementById("replayButton").hidden = false;
+            document.getElementById("copyButton").textContent = dailyComplete ? "Copy daily result" : "Copy practice result";
+            document.getElementById("nextDailyNote").textContent = dailyComplete
+                ? "A new daily puzzle arrives tomorrow."
+                : "Practice runs are unlimited.";
+
+            if (solved === TOTAL_ROUNDS) launchConfetti();
+            saveDaily();
+        }
+
+        function copyResult() {
+            if (!state) return;
+            const symbols = state.results.map(result => {
+                if (result.missed) return "⬛";
+                if (result.guesses === 1) return "🟩";
+                if (result.guesses === 2) return "🟨";
+                return "🟧";
+            }).join("");
+            const heading = state.mode === "daily"
+                ? "Guess the Game " + state.date
+                : "Guess the Game practice";
+            const text = heading + "\n" + symbols + " " + state.score + "/600\n" + location.href;
+
+            function fallbackCopy() {
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                textArea.setAttribute("readonly", "");
+                textArea.style.position = "fixed";
+                textArea.style.opacity = "0";
+                document.body.appendChild(textArea);
+                textArea.select();
+                let copied = false;
+                try {
+                    copied = document.execCommand("copy");
+                } catch (error) {
+                    copied = false;
+                }
+                textArea.remove();
+                document.getElementById("copyButton").textContent = copied ? "Result copied!" : "Select the result and copy";
+            }
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => {
+                        document.getElementById("copyButton").textContent = "Result copied!";
+                    })
+                    .catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        }
+
+        function launchConfetti() {
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            const host = document.getElementById("confetti");
+            const colors = ["#35e5b3", "#8cffdf", "#ffd76a", "#ffad54", "#7db7ff"];
+            for (let index = 0; index < 42; index += 1) {
+                const piece = document.createElement("span");
+                piece.className = "confetti-piece";
+                piece.style.left = Math.random() * 100 + "%";
+                piece.style.background = colors[index % colors.length];
+                piece.style.animationDelay = Math.random() * 0.42 + "s";
+                piece.style.animationDuration = 1.8 + Math.random() * 1.2 + "s";
+                piece.style.setProperty("--drift", (Math.random() * 160 - 80) + "px");
+                host.appendChild(piece);
+                window.setTimeout(() => piece.remove(), 3600);
+            }
+        }
+
+        function showHome() {
+            clearTimeout(nextTimer);
+            nextTimer = null;
+            showScreen("home");
+            renderHome();
+        }
+
+        function renderHome() {
+            const stats = getStats();
+            renderStats();
+            document.getElementById("dateChip").textContent = formatDate();
+
+            const saved = readJson(STORAGE.daily, null);
+            if (validDailyGame(saved)) {
+                if (saved.completed) {
+                    document.getElementById("dailyTitle").textContent = "Today's puzzle is complete";
+                    document.getElementById("dailyCopy").textContent = "You scored " + saved.score + " points. Come back tomorrow for a fresh set of covers.";
+                    dailyButton.textContent = "See today's score";
+                } else {
+                    const solved = saved.results.length;
+                    document.getElementById("dailyTitle").textContent = "Continue today's challenge";
+                    document.getElementById("dailyCopy").textContent = "You have completed " + solved + " of " + TOTAL_ROUNDS + " covers with " + saved.score + " points so far.";
+                    dailyButton.textContent = "Continue daily";
+                }
+            } else {
+                document.getElementById("dailyTitle").textContent = "Five covers. Three guesses each.";
+                document.getElementById("dailyCopy").textContent = "Everyone gets the same challenge. Finish the set to extend your daily streak.";
+                dailyButton.textContent = "Play daily";
+            }
+
+            if (stats.lastDailyDate === yesterdayKey() && stats.streak > 0) {
+                document.getElementById("dailyCopy").textContent += " Your streak is active — keep it alive today.";
+            }
+        }
+
+        function startDaily() {
+            const saved = readJson(STORAGE.daily, null);
+            if (validDailyGame(saved)) {
+                state = saved;
+                state.questions = createQuestions(state.seed, "daily");
+                if (state.completed) {
+                    renderResult(state);
+                } else {
+                    if (state.current >= TOTAL_ROUNDS) {
+                        finishGame();
+                    } else {
+                        renderQuestion();
+                    }
+                }
+                return;
+            }
+            state = freshGame("daily");
+            renderQuestion();
+        }
+
+        function startPractice() {
+            state = freshGame("practice");
+            renderQuestion();
+        }
+
+        function openHelp() {
+            lastFocusedElement = document.activeElement;
+            helpDialog.hidden = false;
+            document.getElementById("closeHelpButton").focus();
+        }
+
+        function closeHelp() {
+            helpDialog.hidden = true;
+            if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+                lastFocusedElement.focus();
+            }
+        }
+
+        soundButton.addEventListener("click", () => {
+            muted = !muted;
+            writeJson(STORAGE.sound, muted);
+            updateSoundButton();
+            if (!muted) playTone("good");
+        });
+        document.getElementById("helpButton").addEventListener("click", openHelp);
+        document.getElementById("closeHelpButton").addEventListener("click", closeHelp);
+        helpDialog.addEventListener("click", event => {
+            if (event.target === helpDialog) closeHelp();
+        });
+        dailyButton.addEventListener("click", startDaily);
+        document.getElementById("practiceButton").addEventListener("click", startPractice);
+        document.getElementById("copyButton").addEventListener("click", copyResult);
+        document.getElementById("replayButton").addEventListener("click", startPractice);
+        document.getElementById("homeButton").addEventListener("click", showHome);
+
+        document.addEventListener("keydown", event => {
+            if (!helpDialog.hidden) {
+                if (event.key === "Escape") closeHelp();
+                return;
+            }
+            if (screens.game.hidden) return;
+            const number = Number(event.key);
+            if (number >= 1 && number <= 4) {
+                event.preventDefault();
+                const question = currentQuestion();
+                if (question && question.options[number - 1]) chooseAnswer(question.options[number - 1]);
+            }
+        });
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) saveDaily();
+        });
+
+        window.addEventListener("beforeunload", saveDaily);
+
+        updateSoundButton();
+        renderHome();
+        drawPlaceholder();
+    }());
+    </script>
+    <script src="../../games-data.js?v=2"></script>
+    <script src="../../arcade-shell.js?v=3"></script>
+</body>
+</html>

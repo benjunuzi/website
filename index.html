@@ -4,14 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#04060d">
-    <meta name="description" content="Play free, mobile-friendly sports and arcade games on Ben's Arcade. Quick games, no download, and no sign-in.">
-    <link rel="canonical" href="https://ben.junuzi.com/">
+    <meta name="description" content="Play 60+ free browser games: soccer, basketball, racing, arcade challenges and more. Quick matches, mobile-friendly, no download or sign-in.">
+    <link rel="canonical" href="https://benarcade.com/">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Ben's Arcade · Free Sports & Arcade Games">
-    <meta property="og:description" content="Fast, free games you can play on a quick break. No download or sign-in.">
-    <meta property="og:url" content="https://ben.junuzi.com/">
-    <meta property="og:image" content="https://ben.junuzi.com/logo.png">
-    <title>Ben's Arcade · Free Sports & Arcade Games</title>
+    <meta property="og:title" content="Free Sports & Arcade Games to Play Instantly">
+    <meta property="og:description" content="Play 60+ quick browser games with no download or sign-in.">
+    <meta property="og:url" content="https://benarcade.com/">
+    <meta property="og:site_name" content="Ben's Arcade">
+    <meta property="og:image" content="https://benarcade.com/assets/game-covers-v2/golden-goal.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="720">
+    <meta property="og:image:height" content="450">
+    <meta property="og:image:alt" content="Golden Goal, a free browser soccer game on Ben's Arcade">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free Sports & Arcade Games to Play Instantly">
+    <meta name="twitter:description" content="Play 60+ quick browser games with no download or sign-in.">
+    <meta name="twitter:image" content="https://benarcade.com/assets/game-covers-v2/golden-goal.jpg">
+    <title>Free Sports & Arcade Games to Play Instantly | Ben's Arcade</title>
     <link rel="icon" type="image/svg+xml" href="logo-mark.svg">
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
@@ -115,6 +124,21 @@
             background-clip: text;
             color: transparent;
         }
+        .brand-lockup {
+            display: inline-flex;
+            align-items: center;
+            color: #fff;
+            text-decoration: none;
+        }
+        .brand-lockup img {
+            display: block;
+            width: auto;
+            height: 54px;
+            filter: drop-shadow(0 7px 14px rgba(0,0,0,.42));
+        }
+        @media (max-width: 1023px) {
+            .brand-lockup img { height: 44px; }
+        }
 
         /* Game thumbnail gradients (per category) */
         .th-sports{ background: linear-gradient(135deg,#0ea54c,#00b4db); }
@@ -143,18 +167,6 @@
             z-index: 1;
         }
         .thumb .emoji { position: relative; z-index: 2; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); }
-        .thumb img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            z-index: 0;
-        }
-        .thumb.has-preview::after {
-            background: none;
-        }
-
         /* Featured hero */
         .featured-hero {
             position: relative;
@@ -276,6 +288,123 @@
 
         .glow-ring { box-shadow: 0 0 0 1px rgba(79,140,255,.4), 0 10px 40px rgba(20,60,160,.4); }
 
+        /* Daily Arcade Run */
+        .daily-run-card {
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(85% 150% at 0% 0%, rgba(114,243,203,.19), transparent 62%),
+                linear-gradient(125deg, rgba(5,67,68,.96), rgba(4,43,49,.97));
+            border: 1px solid rgba(114,243,203,.34);
+            box-shadow: 0 18px 50px rgba(0,18,22,.28);
+        }
+        .daily-run-card::after {
+            content: "";
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            right: -72px;
+            top: -112px;
+            border-radius: 999px;
+            background: rgba(32,207,160,.13);
+            filter: blur(2px);
+            pointer-events: none;
+        }
+        .daily-run-card > * { position: relative; z-index: 1; }
+        .daily-run-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #8cffdb;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+        .daily-run-kicker::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: #72f3cb;
+            box-shadow: 0 0 0 4px rgba(114,243,203,.13);
+        }
+        .daily-run-meter {
+            height: 6px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: rgba(255,255,255,.09);
+        }
+        .daily-run-meter > span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #20cfa0, #a8ffe5);
+            box-shadow: 0 0 16px rgba(114,243,203,.48);
+            transition: width .35s ease;
+        }
+        .daily-run-step {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+            padding: 9px;
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 14px;
+            background: rgba(2,27,32,.48);
+            color: #fff;
+            text-decoration: none;
+            transition: transform .16s ease, border-color .16s ease, background .16s ease;
+        }
+        .daily-run-step:hover {
+            transform: translateY(-2px);
+            border-color: rgba(114,243,203,.62);
+            background: rgba(7,76,73,.76);
+        }
+        .daily-run-step.is-next {
+            border-color: rgba(114,243,203,.62);
+            box-shadow: 0 0 0 3px rgba(32,207,160,.08);
+        }
+        .daily-run-step.is-done {
+            border-color: rgba(114,243,203,.26);
+            background: rgba(19,106,86,.36);
+        }
+        .daily-run-step-number {
+            display: grid;
+            place-items: center;
+            flex: 0 0 25px;
+            width: 25px;
+            height: 25px;
+            border: 1px solid rgba(114,243,203,.34);
+            border-radius: 999px;
+            color: #8cffdb;
+            font-size: 11px;
+            font-weight: 900;
+        }
+        .daily-run-step.is-next .daily-run-step-number {
+            border-color: transparent;
+            background: linear-gradient(135deg, #20cfa0, #72f3cb);
+            color: #032d2b;
+            box-shadow: 0 5px 15px rgba(24,210,165,.22);
+        }
+        .daily-run-step.is-done .daily-run-step-number {
+            border-color: transparent;
+            background: rgba(114,243,203,.17);
+            color: #a8ffe5;
+        }
+        .daily-run-thumb {
+            display: grid;
+            place-items: center;
+            flex: 0 0 38px;
+            width: 38px;
+            height: 38px;
+            overflow: hidden;
+            border-radius: 10px;
+            font-size: 20px;
+            line-height: 1;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
+        }
+
         .bgames-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -354,7 +483,6 @@
             line-height: 1.15;
             text-align: center;
         }
-
         .bgames-card-new {
             position: absolute;
             left: 50%;
@@ -368,6 +496,13 @@
             color: #083c32;
             box-shadow: 0 3px 10px rgba(0,0,0,.35);
             padding: 3px 8px;
+        }
+
+        @media (min-width: 768px) {
+            .bgames-card-wrap.is-feature {
+                grid-column: span 2;
+                grid-row: span 2;
+            }
         }
 
         .bgames-category {
@@ -509,8 +644,8 @@
     <!-- =====================  DESKTOP TOP NAV  ===================== -->
     <header class="top-nav sticky top-0 z-40 hidden lg:block">
         <div class="mx-auto max-w-6xl px-6 h-16 flex items-center justify-between gap-6">
-            <a href="#" onclick="goHome(event)" class="flex items-center shrink-0" aria-label="ben.junuzi.com home">
-                <img src="logo-game.webp" width="122" height="44" alt="ben.junuzi.com" class="h-11 w-auto drop-shadow-[0_6px_18px_rgba(20,60,160,.5)]">
+            <a href="#" onclick="goHome(event)" class="brand-lockup shrink-0" aria-label="Ben's Arcade home">
+                <img src="assets/brand/benarcade-header-logo-web.png" width="156" height="54" alt="benarcade.com">
             </a>
 
             <nav class="flex items-center gap-1 text-sm font-semibold">
@@ -539,8 +674,8 @@
     <!-- =====================  MOBILE APP HEADER  ===================== -->
     <header class="lg:hidden sticky top-0 z-40 px-4 pt-3 pb-2" style="background:rgba(4,6,13,.72); backdrop-filter:blur(18px);">
         <div class="flex items-center justify-between">
-            <button onclick="goHome(event)" class="flex items-center" aria-label="ben.junuzi.com home">
-                <img src="logo-game.webp" width="100" height="36" alt="ben.junuzi.com" class="h-9 w-auto drop-shadow-[0_4px_14px_rgba(20,60,160,.5)]">
+            <button onclick="goHome(event)" class="brand-lockup" aria-label="Ben's Arcade home">
+                <img src="assets/brand/benarcade-header-logo-web.png" width="127" height="44" alt="benarcade.com">
             </button>
             <div class="flex items-center gap-2.5">
                 <a href="add-game/index.html" class="add-games-btn h-9 px-3 rounded-full grid place-items-center text-xs font-extrabold" aria-label="Add Games">➕ Add</a>
@@ -562,17 +697,36 @@
                 <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
                     <div>
                         <p class="text-[11px] font-black tracking-[0.2em] uppercase text-[#77f5cf] mb-1">Ben's Arcade</p>
-                        <h1 class="text-2xl md:text-4xl font-black tracking-tight text-white">Play Free Online Games</h1>
-                        <p class="text-sm text-emerald-50/70 mt-1">Pick a game and start playing instantly.</p>
+                        <h1 class="text-2xl md:text-4xl font-black tracking-tight text-white">Play quick sports &amp; arcade games free</h1>
+                        <p class="text-sm text-emerald-50/75 mt-1 max-w-xl">Quick matches, browser classics and no sign-in. Pick a game and start playing instantly.</p>
                     </div>
-                    <a href="add-game/index.html" class="add-games-btn font-extrabold px-5 py-2.5 rounded-xl text-sm">＋ Add Games</a>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <a href="games/golden-goal/index.html" data-game-placement="hero" data-game-position="1" class="btn-primary inline-flex items-center gap-2 text-white font-extrabold px-5 py-2.5 rounded-xl text-sm">
+                            <span aria-hidden="true">▶</span> Play Golden Goal
+                        </a>
+                        <button onclick="setView('games')" class="surface font-extrabold px-4 py-2.5 rounded-xl text-sm hover:border-[#72f3cb]/70 transition-colors">Browse all games</button>
+                        <a href="forum/index.html" class="surface inline-flex items-center gap-2 font-extrabold px-4 py-2.5 rounded-xl text-sm hover:border-[#72f3cb]/70 transition-colors">
+                            <span aria-hidden="true">💬</span> Community Forum
+                        </a>
+                        <button type="button" onclick="shareSite(this)" class="surface inline-flex items-center gap-2 font-extrabold px-4 py-2.5 rounded-xl text-sm hover:border-[#72f3cb]/70 transition-colors" aria-label="Share Ben's Arcade with a friend">
+                            <span aria-hidden="true">↗</span> Share
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Latest games, presented like a BGames cover wall -->
+                <!-- A three-step, same-day playlist that drives repeat plays. -->
+                <section id="daily-run" class="daily-run-card hidden rounded-[26px] p-4 md:p-6 mb-8" aria-labelledby="daily-run-title">
+                    <div id="daily-run-content"></div>
+                </section>
+
+                <!-- A focused set of strong starting picks. The complete catalog lives in Games. -->
                 <div class="mb-8">
                     <div class="flex items-center justify-between mb-3">
-                        <h2 class="text-lg md:text-xl font-extrabold text-white">Latest Games</h2>
-                        <button onclick="setView('games')" class="text-sm font-bold text-[#8cffdb] hover:text-white">See All</button>
+                        <div>
+                            <h2 class="text-lg md:text-xl font-extrabold text-white">Start here</h2>
+                            <p id="popular-summary" class="text-[11px] font-semibold text-emerald-50/60 mt-0.5">Handpicked games for a quick play</p>
+                        </div>
+                        <button onclick="setView('games')" class="text-sm font-bold text-[#8cffdb] hover:text-white">See all games</button>
                     </div>
                     <div id="popular-grid" class="bgames-grid"></div>
                 </div>
@@ -703,7 +857,7 @@
                 <div class="surface-strong rounded-[26px] p-8 text-center mb-5 glow-ring">
                     <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-[#2b6bff] to-[#3fa2ff] grid place-items-center text-4xl font-extrabold text-white shadow-2xl shadow-blue-600/40">B</div>
                     <h2 class="mt-4 text-2xl font-extrabold">Ben</h2>
-                    <p class="text-slate-400 text-sm mt-1">ben.junuzi.com · Game Maker</p>
+                    <p class="text-slate-400 text-sm mt-1">benarcade.com · Game Maker</p>
                     <div class="mt-6 grid grid-cols-3 gap-3">
                         <div class="surface rounded-2xl py-4">
                             <div class="text-2xl font-extrabold text-[#4aa8ff]" id="stat-games">0</div>
@@ -787,8 +941,8 @@
 </div>
 
 <script src="practice-games.js?v=3"></script>
-<script src="games-data.js?v=1"></script>
-<script src="arcade-shell.js?v=1"></script>
+<script src="games-data.js?v=2"></script>
+<script src="arcade-shell.js?v=3"></script>
 <script>
     let gamesData = [];
     let currentCategory = "All";
@@ -844,11 +998,11 @@
         "tiny titan": "🥊",
         "tournament champ": "🏆",
         "turbo soccer": "⚽",
+        "guess the game": "🧠",
         "pong": "🏓",
     };
 
     const featuredPool = ["Golden Goal", "Boxing Tournament", "FC27", "Soccer", "Football", "Touchdown Blitz", "Slime Soccer", "Fruit Catch Frenzy", "Piano Tiles"];
-
     function normCat(cat) {
         if (!cat) return "Other";
         const c = cat.trim().toLowerCase();
@@ -872,15 +1026,12 @@
         return titleKey(title).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "game";
     }
 
-    function thumb(g, cls, eager = false) {
+    function thumb(g, cls) {
         const m = meta(normCat(g.category));
         const e = gameIcon(g);
-        const hasPreview = !!g._preview;
         return `
-            <div class="thumb ${hasPreview ? "has-preview" : (g._grad || m.grad)} ${cls || "w-full aspect-square rounded-2xl"}">
-                ${hasPreview
-                    ? `<img src="${safeUrl(g._preview)}" alt="${escapeHtml(g.title)} gameplay preview" loading="${eager ? "eager" : "lazy"}" decoding="async">`
-                    : `<span class="emoji text-3xl md:text-4xl">${e}</span>`}
+            <div class="thumb ${g._grad || m.grad} ${cls || "w-full aspect-square rounded-2xl"}">
+                <span class="emoji text-3xl md:text-4xl">${e}</span>
             </div>`;
     }
 
@@ -1014,33 +1165,122 @@
         if (featuredTimer) { clearInterval(featuredTimer); featuredTimer = null; }
     }
 
+    function dailyRunHref(game) {
+        let href = String((game && (game.url || game.path)) || "").replace(/^\/+/, "");
+        if (location.protocol === "file:" && href && !/\.html?(?:[?#]|$)/i.test(href)) {
+            href = href.replace(/\/+$/, "") + "/index.html";
+        }
+        return safeUrl(href);
+    }
+
+    function renderDailyRun() {
+        const section = document.getElementById("daily-run");
+        const content = document.getElementById("daily-run-content");
+        if (!section || !content) return;
+
+        const run = window.BenArcade && typeof window.BenArcade.getDailyRun === "function"
+            ? window.BenArcade.getDailyRun()
+            : null;
+        if (!run || !run.total) {
+            section.classList.add("hidden");
+            return;
+        }
+
+        section.classList.remove("hidden");
+        const percent = Math.round((run.completedCount / run.total) * 100);
+        const title = run.isComplete
+            ? "You finished today's run!"
+            : run.started
+                ? "Keep your run going"
+                : "Three quick picks. Zero guesswork.";
+        const description = run.isComplete
+            ? "Nice work. Come back tomorrow for a fresh set, or jump into the full arcade now."
+            : "Play all three different games today. Progress saves automatically and resets at midnight.";
+        const action = run.isComplete
+            ? `<button type="button" onclick="setView('games')" class="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 font-extrabold px-5 py-3 rounded-xl text-sm">
+                    Explore more games <span aria-hidden="true">→</span>
+               </button>`
+            : `<a href="${dailyRunHref(run.nextGame)}" class="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 font-extrabold px-5 py-3 rounded-xl text-sm" data-game-placement="daily-run-cta" data-game-position="${run.nextGame.step}" data-daily-run-step="${run.nextGame.step}">
+                    ${run.started ? "Continue" : "Start"} daily run <span aria-hidden="true">▶</span>
+               </a>`;
+        const steps = run.games.map(game => {
+            const category = meta(normCat(game.category));
+            const isNext = run.nextGame && run.nextGame.path === game.path;
+            const stateClass = game.visited ? "is-done" : (isNext ? "is-next" : "");
+            const status = game.visited ? "Played today" : (isNext ? `Up next · ${category.icon} ${game.category}` : `${category.icon} ${game.category}`);
+            return `
+                <a href="${dailyRunHref(game)}" class="daily-run-step ${stateClass}" title="${escapeHtml(game.goal || game.title)}" aria-label="${game.visited ? "Replay" : "Play"} ${escapeHtml(game.title)} — step ${game.step} of ${run.total}${game.visited ? ", played today" : ""}" data-game-placement="daily-run-step" data-game-position="${game.step}" data-daily-run-step="${game.step}">
+                    <span class="daily-run-step-number" aria-hidden="true">${game.visited ? "✓" : game.step}</span>
+                    <span class="daily-run-thumb ${category.grad}" aria-hidden="true">${gameIcon(game)}</span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-[13px] font-extrabold leading-[1.15] text-white line-clamp-2">${escapeHtml(game.title)}</span>
+                        <span class="block truncate text-[10px] font-bold ${game.visited ? "text-[#8cffdb]" : "text-emerald-50/55"} mt-0.5">${status}</span>
+                    </span>
+                </a>`;
+        }).join("");
+
+        content.innerHTML = `
+            <div class="grid gap-5 lg:grid-cols-[0.9fr_1.35fr] lg:items-center">
+                <div>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span class="daily-run-kicker">Daily Arcade Run</span>
+                        <span class="text-[10px] font-semibold text-emerald-50/45">Resets at midnight</span>
+                    </div>
+                    <h2 id="daily-run-title" class="mt-3 text-2xl md:text-3xl font-black tracking-tight text-white">${title}</h2>
+                    <p class="mt-1.5 max-w-lg text-xs md:text-sm leading-relaxed text-emerald-50/65">${description}</p>
+                    <div class="mt-4 max-w-lg">
+                        <div class="flex items-center justify-between mb-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-emerald-50/60">
+                            <span>${run.completedCount} of ${run.total} played</span>
+                            <span>${run.isComplete ? "Complete" : (run.total - run.completedCount) + " left"}</span>
+                        </div>
+                        <div class="daily-run-meter" role="progressbar" aria-label="Daily Arcade Run progress" aria-valuemin="0" aria-valuemax="${run.total}" aria-valuenow="${run.completedCount}">
+                            <span style="width:${percent}%"></span>
+                        </div>
+                    </div>
+                    <div class="mt-4">${action}</div>
+                </div>
+                <div class="grid gap-2.5 sm:grid-cols-3" aria-label="Today's three games">
+                    ${steps}
+                </div>
+            </div>`;
+    }
+
     function renderPopular() {
+        const showingHomePicks = currentCategory === "All" && !searchQuery;
         const games = filteredGames().slice(0, 24);
         const grid = document.getElementById("popular-grid");
+        const summary = document.getElementById("popular-summary");
         grid.innerHTML = games.map((g, i) => {
-            const featureClass = i === 2 || i === 13 ? "sm:col-span-2 sm:row-span-2" : "";
+            const featureClass = i === 2 || i === 13 ? "is-feature" : "";
             const badge = newBadge(g);
             return `
                 <div class="bgames-card-wrap ${featureClass}">
-                    <a href="${safeUrl(g.url)}" aria-label="Play ${escapeHtml(g.title)}" class="bgames-card">
-                        ${thumb(g, "w-full h-full", i < 6)}
+                    <a href="${safeUrl(g.url)}" aria-label="Play ${escapeHtml(g.title)}" class="bgames-card" data-game-placement="${showingHomePicks ? "home-start-here" : "catalog-grid"}" data-game-position="${i + 1}">
+                        ${thumb(g, "w-full h-full")}
                         <div class="bgames-card-title"><span class="line-clamp-2">${escapeHtml(g.title)}</span></div>
                         ${badge ? `<div class="bgames-card-new">${badge}</div>` : ""}
                     </a>
                     ${saveGameButton(g)}
                 </div>`;
         }).join("");
+        if (summary) {
+            summary.textContent = showingHomePicks
+                ? `${games.length} games ready to play`
+                : `${games.length} ${games.length === 1 ? "game" : "games"} found`;
+        }
     }
 
     function renderHomeList() {
+        const list = document.getElementById("home-list");
+        if (!list) return;
         const games = filteredGames().slice(0, 6);
-        document.getElementById("home-list").innerHTML = games.map(g => row(g)).join("");
+        list.innerHTML = games.map(g => row(g)).join("");
     }
 
-    function row(g, showCat = true) {
+    function row(g, showCat = true, placement = "game-list") {
         return `
             <div class="game-row-wrap">
-                <a href="${safeUrl(g.url)}" class="game-row flex items-center gap-3 surface rounded-2xl p-2.5">
+                <a href="${safeUrl(g.url)}" class="game-row flex items-center gap-3 surface rounded-2xl p-2.5" data-game-placement="${placement}">
                     ${thumb(g, "w-14 h-14 rounded-xl shrink-0")}
                     <div class="flex-1 min-w-0">
                         <h4 class="font-bold text-sm flex items-center gap-2 min-w-0">
@@ -1059,7 +1299,7 @@
         const el = document.getElementById("games-list");
         const emp = document.getElementById("games-empty");
         const summary = document.getElementById("games-summary");
-        el.innerHTML = games.map(g => row(g, true)).join("");
+        el.innerHTML = games.map(g => row(g, true, "all-games")).join("");
         emp.classList.toggle("hidden", games.length > 0);
         el.classList.toggle("hidden", games.length === 0);
         if (summary) {
@@ -1076,7 +1316,6 @@
         el.innerHTML = cats.map(cat => {
             const m = meta(cat);
             const count = gamesData.filter(g => normCat(g.category) === cat).length;
-            const sample = gamesData.find(g => normCat(g.category) === cat && g._preview);
             return `
                 <button onclick="browseCategory('${cat}')" class="bgames-category text-left">
                     <div class="flex-1 min-w-0 px-4 py-3 flex flex-col justify-center">
@@ -1084,9 +1323,7 @@
                         <div class="font-extrabold text-sm text-white mt-1">${cat}</div>
                         <div class="text-[11px] text-emerald-50/70">${count} games</div>
                     </div>
-                    ${sample
-                        ? `<img src="${safeUrl(sample._preview)}" alt="" loading="lazy" decoding="async">`
-                        : `<div class="w-[39%] grid place-items-center text-3xl ${m.grad}"><span class="emoji">${m.icon}</span></div>`}
+                    <div class="w-[39%] grid place-items-center text-3xl ${m.grad}"><span class="emoji">${m.icon}</span></div>
                 </button>`;
         }).join("");
     }
@@ -1095,7 +1332,7 @@
         const games = filteredGames();
         const el = document.getElementById("search-results");
         const emp = document.getElementById("search-empty");
-        el.innerHTML = games.map(g => row(g, true)).join("");
+        el.innerHTML = games.map(g => row(g, true, "search-results")).join("");
         const showEmpty = searchQuery && games.length === 0;
         el.classList.toggle("hidden", !searchQuery || games.length === 0);
         emp.classList.toggle("hidden", !showEmpty);
@@ -1190,6 +1427,7 @@
     function renderAll() {
         renderBrowsePills();
         renderGamesPills();
+        renderDailyRun();
         renderPopular();
         renderFeatured();
         renderContinue();
@@ -1218,7 +1456,13 @@
         if (!link || !window.BenArcade) return;
         const clickedPath = window.BenArcade.pathFor(link.href);
         const game = gamesData.find(g => window.BenArcade.pathFor(g.url) === clickedPath);
-        if (game) window.BenArcade.recordOpen(storedGame(game));
+        if (game) {
+            window.BenArcade.recordOpen(storedGame(game), {
+                placement: link.dataset.gamePlacement || "unknown",
+                position: Number(link.dataset.gamePosition) || null,
+                daily_run_step: Number(link.dataset.dailyRunStep) || null
+            });
+        }
     });
 
     document.addEventListener("input", function (event) {
@@ -1280,8 +1524,9 @@
 
     // ---- View switching ----
     function setView(view) {
+        const enteringHome = view === "home" && currentView !== "home";
         const enteringGames = view === "games" && currentView !== "games";
-        if (enteringGames) {
+        if (enteringHome || enteringGames) {
             currentCategory = "All";
             searchQuery = "";
             const searchInput = document.getElementById("search-input");
@@ -1332,8 +1577,43 @@
 
     function goHome(e) { e && e.preventDefault(); setView("home"); }
 
+    async function shareSite(button) {
+        const originalLabel = button.textContent.trim();
+        const shareData = {
+            title: "Ben's Arcade — Free Browser Games",
+            text: "Play 60+ free quick sports and arcade games. No download or sign-in.",
+            url: "https://benarcade.com/"
+        };
+        const showLabel = (label) => {
+            button.textContent = label;
+            window.setTimeout(() => { button.textContent = originalLabel; }, 1800);
+        };
+        const trackShare = (method, result) => {
+            if (typeof gtag === "function") {
+                gtag("event", "share_site", { method, result });
+            }
+        };
+
+        if (navigator.share) {
+            try {
+                await navigator.share(shareData);
+                trackShare("web_share", "success");
+                return;
+            } catch (error) {
+                if (error && error.name === "AbortError") return;
+            }
+        }
+        try {
+            await navigator.clipboard.writeText(shareData.url);
+            showLabel("Link copied ✓");
+            trackShare("clipboard", "success");
+        } catch (error) {
+            window.prompt("Copy this link to share Ben's Arcade:", shareData.url);
+        }
+    }
+
     function scrollToGames() {
-        const wrap = document.getElementById("featured-wrap");
+        const wrap = document.getElementById("popular-grid");
         if (wrap) wrap.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
@@ -1395,13 +1675,15 @@
         gamesData.forEach((g, i) => {
             g.url = String(g.url || "").replace(/^\/+/, "");
             g._grad = grads[i % grads.length];
-            g._preview = "";
         });
 
         // Newest uploads are appended to the bottom of games.csv, so flip the order
         // once here and every list on the site shows the freshest games first.
         gamesData.reverse();
         gamesData.forEach((g, i) => { g._new = i < 3; });
+        if (window.BenArcade && typeof window.BenArcade.registerCatalog === "function") {
+            window.BenArcade.registerCatalog(gamesData.filter(g => !g._practice));
+        }
 
         featuredGames = featuredPool
             .map(t => gamesData.find(g => titleKey(g.title) === titleKey(t)))
