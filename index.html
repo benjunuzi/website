@@ -607,6 +607,414 @@
             transform: translateY(-50%) scale(1.08);
         }
 
+        .site-avatar {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .site-avatar img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 999px;
+            object-fit: cover;
+        }
+
+        .profile-avatar-hold {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 96px;
+            height: 96px;
+            margin: 0 auto;
+            padding: 0;
+            overflow: visible;
+            border: 0;
+            border-radius: 50%;
+            outline: none;
+            background: linear-gradient(135deg, #2b6bff, #3fa2ff);
+            color: #fff;
+            cursor: pointer;
+            isolation: isolate;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            box-shadow: 0 25px 50px -12px rgba(37,99,235,.5);
+            transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+        }
+
+        .profile-avatar-hold.has-picture {
+            background: #0d6267;
+            box-shadow: 0 24px 48px -14px rgba(1,19,26,.78);
+        }
+
+        .profile-avatar-hold:hover {
+            transform: translateY(-2px);
+        }
+
+        .profile-avatar-hold:focus-visible {
+            outline: 3px solid #72f3cb;
+            outline-offset: 6px;
+        }
+
+        .profile-avatar-hold.holding {
+            transform: scale(.94);
+            box-shadow: 0 0 0 5px rgba(114,243,203,.13), 0 26px 52px -14px rgba(1,19,26,.82);
+        }
+
+        .profile-avatar-hold .profile-avatar-image {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        .profile-avatar-hold [hidden],
+        .site-avatar [hidden] {
+            display: none !important;
+        }
+
+        .avatar-hold-ring {
+            position: absolute;
+            inset: -12px;
+            width: calc(100% + 24px);
+            height: calc(100% + 24px);
+            pointer-events: none;
+            opacity: 0;
+            transform: rotate(-90deg);
+            transition: opacity .16s ease;
+        }
+
+        .avatar-hold-ring circle {
+            fill: none;
+            stroke: #8cffdb;
+            stroke-width: 5;
+            stroke-linecap: round;
+            stroke-dasharray: 100;
+            stroke-dashoffset: 100;
+            filter: drop-shadow(0 0 6px rgba(114,243,203,.72));
+        }
+
+        .profile-avatar-hold.holding .avatar-hold-ring {
+            opacity: 1;
+        }
+
+        .profile-avatar-hint {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 24px;
+            margin: 15px auto 0;
+            color: #8fa9ad;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .01em;
+            transition: color .16s ease;
+        }
+
+        .profile-avatar-hint[data-state="holding"] {
+            color: #a9ffe6;
+        }
+
+        .profile-avatar-hint[data-state="nudge"] {
+            color: #d7fff4;
+        }
+
+        .avatar-hold-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 55px;
+            height: 22px;
+            padding: 0 7px;
+            border: 1px solid rgba(114,243,203,.28);
+            border-radius: 999px;
+            background: rgba(114,243,203,.08);
+            color: #8cffdb;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: .08em;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .profile-avatar-hint[data-state="nudge"] .avatar-hold-badge {
+            animation: hold-nudge .42s ease;
+        }
+
+        @keyframes hold-nudge {
+            0%, 100% { transform: translateX(0); }
+            30% { transform: translateX(-3px); }
+            65% { transform: translateX(3px); }
+        }
+
+        .avatar-picker {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            display: grid;
+            place-items: center;
+            padding: 16px;
+        }
+
+        .avatar-picker.hidden {
+            display: none;
+        }
+
+        .avatar-picker-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(1,12,17,.8);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            animation: avatar-fade-in .18s ease both;
+        }
+
+        .avatar-picker-panel {
+            position: relative;
+            width: min(900px, 100%);
+            max-height: calc(100dvh - 32px);
+            overflow: auto;
+            overscroll-behavior: contain;
+            padding: clamp(20px, 4vw, 34px);
+            border: 1px solid rgba(114,243,203,.36);
+            border-radius: 30px;
+            background:
+                radial-gradient(700px 320px at 15% 0%, rgba(60,219,183,.2), transparent 68%),
+                linear-gradient(155deg, rgba(7,66,69,.99), rgba(3,34,40,.99));
+            box-shadow: 0 34px 90px rgba(0,8,13,.7), inset 0 1px 0 rgba(255,255,255,.08);
+            animation: avatar-panel-in .24s cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        .avatar-picker-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .avatar-picker-eyebrow {
+            margin-bottom: 5px;
+            color: #79f7d3;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+        }
+
+        .avatar-picker-title {
+            color: #fff;
+            font-size: clamp(22px, 4vw, 30px);
+            font-weight: 900;
+            letter-spacing: -.03em;
+            line-height: 1.05;
+        }
+
+        .avatar-picker-subtitle {
+            max-width: 520px;
+            margin-top: 7px;
+            color: #9db8ba;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .avatar-picker-close {
+            flex: 0 0 auto;
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            background: rgba(255,255,255,.06);
+            color: #d8f8f0;
+            font-size: 23px;
+            line-height: 1;
+            cursor: pointer;
+            transition: transform .16s ease, background .16s ease, border-color .16s ease;
+        }
+
+        .avatar-picker-close:hover {
+            transform: rotate(6deg);
+            border-color: rgba(114,243,203,.56);
+            background: rgba(114,243,203,.13);
+        }
+
+        .avatar-picker-close:focus-visible,
+        .avatar-option:focus-visible {
+            outline: 3px solid #72f3cb;
+            outline-offset: 3px;
+        }
+
+        .avatar-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .avatar-option {
+            position: relative;
+            min-width: 0;
+            padding: 10px 8px 12px;
+            border: 1px solid rgba(114,243,203,.14);
+            border-radius: 20px;
+            outline: none;
+            background: rgba(255,255,255,.035);
+            color: #e7fbf6;
+            cursor: pointer;
+            transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+        }
+
+        .avatar-option:hover {
+            z-index: 1;
+            transform: translateY(-3px);
+            border-color: rgba(114,243,203,.46);
+            background: rgba(114,243,203,.08);
+        }
+
+        .avatar-option[aria-pressed="true"] {
+            border-color: #72f3cb;
+            background: rgba(32,207,160,.13);
+            box-shadow: 0 0 0 2px rgba(114,243,203,.13), 0 14px 30px rgba(0,19,22,.3);
+        }
+
+        .avatar-option-art {
+            position: relative;
+            display: block;
+            width: 100%;
+            aspect-ratio: 1;
+            overflow: hidden;
+            border-radius: 50%;
+            background: #0a5055;
+            box-shadow: 0 10px 24px rgba(0,11,16,.42);
+        }
+
+        .avatar-option-art img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-classic {
+            display: grid;
+            place-items: center;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #2b6bff, #3fa2ff);
+            color: #fff;
+            font-size: clamp(27px, 4vw, 38px);
+            font-weight: 900;
+        }
+
+        .avatar-option-check {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            display: grid;
+            place-items: center;
+            width: 25px;
+            height: 25px;
+            border: 2px solid #05373a;
+            border-radius: 50%;
+            background: #79f7d3;
+            color: #033331;
+            font-size: 14px;
+            font-weight: 900;
+            opacity: 0;
+            transform: scale(.6);
+            transition: opacity .14s ease, transform .14s ease;
+        }
+
+        .avatar-option[aria-pressed="true"] .avatar-option-check {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .avatar-option-name {
+            display: block;
+            margin-top: 9px;
+            overflow: hidden;
+            color: #d9efeb;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1.2;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .avatar-picker-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(114,243,203,.13);
+            color: #8eaeb0;
+            font-size: 11px;
+            line-height: 1.45;
+        }
+
+        .avatar-picker-count {
+            flex: 0 0 auto;
+            padding: 6px 9px;
+            border: 1px solid rgba(114,243,203,.18);
+            border-radius: 999px;
+            color: #9bffdf;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        @keyframes avatar-fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes avatar-panel-in {
+            from { opacity: 0; transform: translateY(18px) scale(.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @media (max-width: 760px) {
+            .avatar-picker-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 520px) {
+            .avatar-picker-panel {
+                padding: 20px 16px 18px;
+                border-radius: 25px;
+            }
+            .avatar-picker-header { margin-bottom: 16px; }
+            .avatar-picker-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 9px;
+            }
+            .avatar-option {
+                padding: 8px 6px 10px;
+                border-radius: 17px;
+            }
+            .avatar-option-name { font-size: 10px; }
+            .avatar-picker-foot { align-items: flex-start; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .avatar-picker-backdrop,
+            .avatar-picker-panel,
+            .profile-avatar-hold,
+            .avatar-option {
+                animation: none;
+                transition: none;
+            }
+        }
+
         .profile-name {
             width: min(280px, 100%);
             margin: 10px auto 0;
@@ -664,8 +1072,9 @@
                     <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     <input id="top-search" type="text" placeholder="Search games..." class="bg-transparent w-full text-sm text-white placeholder-slate-400" oninput="onSearch(this.value)">
                 </div>
-                <button onclick="setView('profile')" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#2b6bff] to-[#3fa2ff] grid place-items-center text-white font-extrabold shadow-lg shadow-blue-500/30 hover:scale-110 transition-transform">
-                    B
+                <button type="button" onclick="setView('profile')" class="site-avatar w-9 h-9 rounded-full bg-gradient-to-br from-[#2b6bff] to-[#3fa2ff] grid place-items-center text-white font-extrabold shadow-lg shadow-blue-500/30 hover:scale-110 transition-transform" aria-label="Open profile">
+                    <span data-avatar-letter>B</span>
+                    <img data-avatar-image alt="" hidden>
                 </button>
             </div>
         </div>
@@ -682,7 +1091,10 @@
                 <button onclick="setView('search')" class="w-9 h-9 grid place-items-center rounded-full surface text-slate-300 hover:text-white transition-colors">
                     <svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </button>
-                <button onclick="setView('profile')" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#2b6bff] to-[#3fa2ff] grid place-items-center text-white font-extrabold shadow-md shadow-blue-500/30">B</button>
+                <button type="button" onclick="setView('profile')" class="site-avatar w-9 h-9 rounded-full bg-gradient-to-br from-[#2b6bff] to-[#3fa2ff] grid place-items-center text-white font-extrabold shadow-md shadow-blue-500/30" aria-label="Open profile">
+                    <span data-avatar-letter>B</span>
+                    <img data-avatar-image alt="" hidden>
+                </button>
             </div>
         </div>
     </header>
@@ -855,7 +1267,17 @@
                 </div>
 
                 <div class="surface-strong rounded-[26px] p-8 text-center mb-5 glow-ring">
-                    <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-[#2b6bff] to-[#3fa2ff] grid place-items-center text-4xl font-extrabold text-white shadow-2xl shadow-blue-600/40">B</div>
+                    <button type="button" id="profile-avatar-button" class="profile-avatar-hold" aria-label="Profile picture. Press and hold for 3 seconds to choose a new picture." aria-describedby="profile-avatar-hint">
+                        <svg class="avatar-hold-ring" viewBox="0 0 120 120" aria-hidden="true">
+                            <circle cx="60" cy="60" r="55" pathLength="100"></circle>
+                        </svg>
+                        <img id="profile-avatar-image" data-avatar-image class="profile-avatar-image" alt="" hidden>
+                        <span data-avatar-letter class="text-4xl font-extrabold">B</span>
+                    </button>
+                    <p id="profile-avatar-hint" class="profile-avatar-hint" data-state="idle">
+                        <span class="avatar-hold-badge" id="avatar-hold-badge">HOLD 3s</span>
+                        <span id="avatar-hold-copy">Press &amp; hold for profile pictures</span>
+                    </p>
                     <h2 class="mt-4 text-2xl font-extrabold">Ben</h2>
                     <p class="text-slate-400 text-sm mt-1">benarcade.com · Game Maker</p>
                     <div class="mt-6 grid grid-cols-3 gap-3">
@@ -940,9 +1362,30 @@
     </nav>
 </div>
 
+<!-- =====================  PROFILE PICTURE PICKER  ===================== -->
+<div id="avatar-picker" class="avatar-picker hidden" role="dialog" aria-modal="true" aria-labelledby="avatar-picker-title" aria-describedby="avatar-picker-subtitle">
+    <button type="button" class="avatar-picker-backdrop" data-avatar-close tabindex="-1" aria-label="Close profile picture picker"></button>
+    <div class="avatar-picker-panel" role="document">
+        <div class="avatar-picker-header">
+            <div>
+                <p class="avatar-picker-eyebrow">Unlocked · Pick your look</p>
+                <h2 id="avatar-picker-title" class="avatar-picker-title">Choose a profile picture</h2>
+                <p id="avatar-picker-subtitle" class="avatar-picker-subtitle">Tap any picture to use it across Ben’s Arcade. Your pick is saved on this device.</p>
+            </div>
+            <button type="button" class="avatar-picker-close" data-avatar-close aria-label="Close profile picture picker">×</button>
+        </div>
+        <div id="avatar-picker-grid" class="avatar-picker-grid"></div>
+        <div class="avatar-picker-foot">
+            <span>New pictures are unlocked by holding the blue avatar or the one you picked for 3 seconds.</span>
+            <span class="avatar-picker-count">13 LOOKS</span>
+        </div>
+    </div>
+</div>
+<div id="avatar-picker-status" class="sr-only" role="status" aria-live="polite"></div>
+
 <script src="practice-games.js?v=3"></script>
 <script src="games-data.js?v=2"></script>
-<script src="arcade-shell.js?v=3"></script>
+<script src="arcade-shell.js?v=4"></script>
 <script>
     let gamesData = [];
     let currentCategory = "All";
@@ -951,6 +1394,28 @@
     let featuredGames = [];
     let featuredIndex = 0;
     let featuredTimer = null;
+    const PROFILE_PICTURE_HOLD_MS = 3000;
+    const PROFILE_PICTURES = [
+        { id: "classic", label: "Classic B", src: "" },
+        { id: "golden-goal", label: "Golden Goal", src: "assets/profile-pictures/golden-goal.png" },
+        { id: "arcade-bot", label: "Arcade Bot", src: "assets/profile-pictures/arcade-bot.png" },
+        { id: "cosmic-cat", label: "Cosmic Cat", src: "assets/profile-pictures/cosmic-cat.png" },
+        { id: "pixel-dragon", label: "Pixel Dragon", src: "assets/profile-pictures/pixel-dragon.png" },
+        { id: "retro-controller", label: "Retro Controller", src: "assets/profile-pictures/retro-controller.png" },
+        { id: "rocket-kid", label: "Rocket Kid", src: "assets/profile-pictures/rocket-kid.png" },
+        { id: "neon-ninja", label: "Neon Ninja", src: "assets/profile-pictures/neon-ninja.png" },
+        { id: "champion-crown", label: "Champion Crown", src: "assets/profile-pictures/champion-crown.png" },
+        { id: "turbo-racer", label: "Turbo Racer", src: "assets/profile-pictures/turbo-racer.png" },
+        { id: "pizza-pal", label: "Pizza Pal", src: "assets/profile-pictures/pizza-pal.png" },
+        { id: "shark-squad", label: "Shark Squad", src: "assets/profile-pictures/shark-squad.png" },
+        { id: "pixel-heart", label: "Pixel Heart", src: "assets/profile-pictures/pixel-heart.png" }
+    ];
+    let selectedProfilePicture = "";
+    let avatarHoldState = null;
+    let avatarPickerReturnFocus = null;
+    let avatarPickerIsOpen = false;
+    let suppressAvatarClick = false;
+    let avatarHintResetTimer = null;
 
     const standardCats = ["Sports", "Arcade", "Action", "Music", "Puzzle", "Racing", "Adventure", "Battle"];
 
@@ -1059,6 +1524,300 @@
             url: g.url,
             path: window.BenArcade ? window.BenArcade.pathFor(g.url) : g.url
         };
+    }
+
+    function normalizeProfilePictureId(id) {
+        return PROFILE_PICTURES.some(picture => picture.id === id) ? id : "classic";
+    }
+
+    function profilePictureFor(id) {
+        const normalized = normalizeProfilePictureId(id);
+        return PROFILE_PICTURES.find(picture => picture.id === normalized) || PROFILE_PICTURES[0];
+    }
+
+    function storedProfilePicture() {
+        let id = "";
+        if (window.BenArcade && typeof window.BenArcade.getProfilePicture === "function") {
+            id = window.BenArcade.getProfilePicture();
+        } else {
+            try { id = localStorage.getItem("benArcadeProfilePicture.v1") || ""; } catch (error) {}
+        }
+        return normalizeProfilePictureId(id);
+    }
+
+    function profilePictureAssetUrl(picture) {
+        if (!picture.src) return "";
+        if (window.BenArcade && typeof window.BenArcade.profilePictureUrl === "function") {
+            return window.BenArcade.profilePictureUrl(picture.id);
+        }
+        return picture.src;
+    }
+
+    function applyProfilePicture(pictureId) {
+        const picture = profilePictureFor(pictureId);
+        selectedProfilePicture = picture.id;
+        const assetUrl = profilePictureAssetUrl(picture);
+
+        document.querySelectorAll("[data-avatar-image]").forEach(image => {
+            if (assetUrl) {
+                image.src = assetUrl;
+                image.hidden = false;
+            } else {
+                image.hidden = true;
+                image.removeAttribute("src");
+            }
+        });
+        document.querySelectorAll("[data-avatar-letter]").forEach(letter => {
+            letter.hidden = !!assetUrl;
+        });
+        const profileButton = document.getElementById("profile-avatar-button");
+        if (profileButton) profileButton.classList.toggle("has-picture", !!assetUrl);
+        document.querySelectorAll("[data-profile-option]").forEach(option => {
+            option.setAttribute("aria-pressed", String(option.dataset.profileOption === picture.id));
+        });
+    }
+
+    function renderProfilePicturePicker() {
+        const grid = document.getElementById("avatar-picker-grid");
+        if (!grid || grid.childElementCount) return;
+        grid.innerHTML = PROFILE_PICTURES.map(picture => {
+            const art = picture.src
+                ? `<img src="${escapeHtml(profilePictureAssetUrl(picture))}" alt="" loading="lazy" decoding="async">`
+                : `<span class="avatar-classic" aria-hidden="true">B</span>`;
+            return `
+                <button type="button" class="avatar-option" data-profile-option="${picture.id}" aria-pressed="false" aria-label="Use ${escapeHtml(picture.label)} as profile picture">
+                    <span class="avatar-option-art">${art}</span>
+                    <span class="avatar-option-check" aria-hidden="true">✓</span>
+                    <span class="avatar-option-name">${escapeHtml(picture.label)}</span>
+                </button>`;
+        }).join("");
+    }
+
+    function announceAvatarStatus(message) {
+        const status = document.getElementById("avatar-picker-status");
+        if (!status) return;
+        status.textContent = "";
+        window.setTimeout(() => { status.textContent = message; }, 20);
+    }
+
+    function chooseProfilePicture(pictureId) {
+        const picture = profilePictureFor(pictureId);
+        let savedId = picture.id === "classic" ? "" : picture.id;
+        if (window.BenArcade && typeof window.BenArcade.setProfilePicture === "function") {
+            savedId = window.BenArcade.setProfilePicture(savedId) || "";
+        } else {
+            try {
+                if (savedId) localStorage.setItem("benArcadeProfilePicture.v1", savedId);
+                else localStorage.removeItem("benArcadeProfilePicture.v1");
+            } catch (error) {}
+        }
+        applyProfilePicture(savedId || "classic");
+        announceAvatarStatus(picture.id === "classic"
+            ? "Classic B selected as your profile picture."
+            : `${picture.label} selected as your profile picture.`);
+    }
+
+    function openAvatarPicker() {
+        if (avatarPickerIsOpen) return;
+        const picker = document.getElementById("avatar-picker");
+        if (!picker) return;
+        avatarPickerReturnFocus = document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : document.getElementById("profile-avatar-button");
+        renderProfilePicturePicker();
+        applyProfilePicture(selectedProfilePicture || storedProfilePicture());
+        picker.classList.remove("hidden");
+        avatarPickerIsOpen = true;
+        document.body.style.overflow = "hidden";
+        window.setTimeout(() => {
+            const selected = picker.querySelector('[data-profile-option][aria-pressed="true"]');
+            const focusTarget = selected || picker.querySelector(".avatar-picker-close");
+            if (focusTarget) focusTarget.focus({ preventScroll: true });
+        }, 30);
+    }
+
+    function closeAvatarPicker(restoreFocus = true) {
+        if (!avatarPickerIsOpen) return;
+        const picker = document.getElementById("avatar-picker");
+        if (picker) picker.classList.add("hidden");
+        avatarPickerIsOpen = false;
+        document.body.style.overflow = "";
+        if (restoreFocus && avatarPickerReturnFocus && document.contains(avatarPickerReturnFocus)) {
+            avatarPickerReturnFocus.focus({ preventScroll: true });
+        }
+        avatarPickerReturnFocus = null;
+    }
+
+    function setAvatarHint(state, badge, copy) {
+        const hint = document.getElementById("profile-avatar-hint");
+        const badgeEl = document.getElementById("avatar-hold-badge");
+        const copyEl = document.getElementById("avatar-hold-copy");
+        if (hint) hint.dataset.state = state;
+        if (badgeEl) badgeEl.textContent = badge;
+        if (copyEl) copyEl.textContent = copy;
+    }
+
+    function resetAvatarHint() {
+        window.clearTimeout(avatarHintResetTimer);
+        if (avatarHoldState) return;
+        setAvatarHint("idle", "HOLD 3s", "Press & hold for profile pictures");
+    }
+
+    function nudgeAvatarHint() {
+        if (avatarHoldState || avatarPickerIsOpen) return;
+        window.clearTimeout(avatarHintResetTimer);
+        setAvatarHint("nudge", "HOLD", "Keep holding for 3 seconds to unlock them");
+        avatarHintResetTimer = window.setTimeout(resetAvatarHint, 1700);
+    }
+
+    function resetAvatarHoldVisuals() {
+        const trigger = document.getElementById("profile-avatar-button");
+        const ring = trigger ? trigger.querySelector(".avatar-hold-ring circle") : null;
+        if (trigger) trigger.classList.remove("holding");
+        if (ring) ring.style.strokeDashoffset = "100";
+    }
+
+    function cancelAvatarHold(source, pointerId) {
+        if (!avatarHoldState) return;
+        if (source && avatarHoldState.source !== source) return;
+        if (pointerId !== undefined && avatarHoldState.pointerId !== pointerId) return;
+        window.clearTimeout(avatarHoldState.timerId);
+        window.cancelAnimationFrame(avatarHoldState.rafId);
+        avatarHoldState = null;
+        resetAvatarHoldVisuals();
+        resetAvatarHint();
+    }
+
+    function completeAvatarHold() {
+        if (!avatarHoldState) return;
+        window.clearTimeout(avatarHoldState.timerId);
+        window.cancelAnimationFrame(avatarHoldState.rafId);
+        avatarHoldState = null;
+        resetAvatarHoldVisuals();
+        setAvatarHint("idle", "OPEN", "Profile pictures unlocked!");
+        suppressAvatarClick = true;
+        window.setTimeout(() => { suppressAvatarClick = false; }, 350);
+        openAvatarPicker();
+        avatarHintResetTimer = window.setTimeout(resetAvatarHint, 1100);
+        announceAvatarStatus("Profile pictures unlocked. Choose any picture.");
+    }
+
+    function startAvatarHold(source, pointerId) {
+        if (avatarPickerIsOpen || avatarHoldState) return;
+        const trigger = document.getElementById("profile-avatar-button");
+        const ring = trigger ? trigger.querySelector(".avatar-hold-ring circle") : null;
+        const badgeEl = document.getElementById("avatar-hold-badge");
+        if (!trigger || !ring) return;
+
+        window.clearTimeout(avatarHintResetTimer);
+        avatarHoldState = {
+            source,
+            pointerId,
+            start: performance.now(),
+            rafId: 0,
+            timerId: 0
+        };
+        const hold = avatarHoldState;
+        trigger.classList.add("holding");
+        setAvatarHint("holding", "3.0s", "Keep holding to unlock profile pictures");
+        ring.style.strokeDashoffset = "100";
+
+        const tick = () => {
+            if (avatarHoldState !== hold) return;
+            const elapsed = performance.now() - hold.start;
+            const progress = Math.min(1, Math.max(0, elapsed / PROFILE_PICTURE_HOLD_MS));
+            ring.style.strokeDashoffset = String(100 - progress * 100);
+            if (badgeEl) {
+                const remaining = Math.max(0, PROFILE_PICTURE_HOLD_MS - elapsed) / 1000;
+                badgeEl.textContent = `${remaining.toFixed(1)}s`;
+            }
+            if (progress < 1) hold.rafId = window.requestAnimationFrame(tick);
+        };
+        hold.rafId = window.requestAnimationFrame(tick);
+        hold.timerId = window.setTimeout(completeAvatarHold, PROFILE_PICTURE_HOLD_MS);
+        announceAvatarStatus("Keep holding to unlock profile pictures.");
+    }
+
+    function setupProfilePictureExperience() {
+        const trigger = document.getElementById("profile-avatar-button");
+        if (!trigger) return;
+        applyProfilePicture(storedProfilePicture());
+
+        trigger.addEventListener("pointerdown", event => {
+            if (event.pointerType === "mouse" && event.button !== 0) return;
+            if (event.isPrimary === false) return;
+            if (avatarPickerIsOpen) return;
+            trigger.focus({ preventScroll: true });
+            if (trigger.setPointerCapture) {
+                try { trigger.setPointerCapture(event.pointerId); } catch (error) {}
+            }
+            startAvatarHold("pointer", event.pointerId);
+        });
+        trigger.addEventListener("pointerup", event => cancelAvatarHold("pointer", event.pointerId));
+        trigger.addEventListener("pointercancel", event => cancelAvatarHold("pointer", event.pointerId));
+        trigger.addEventListener("lostpointercapture", event => cancelAvatarHold("pointer", event.pointerId));
+        trigger.addEventListener("contextmenu", event => event.preventDefault());
+        trigger.addEventListener("dragstart", event => event.preventDefault());
+
+        trigger.addEventListener("keydown", event => {
+            if (event.key !== " " && event.key !== "Enter") return;
+            event.preventDefault();
+            if (event.repeat || avatarPickerIsOpen) return;
+            startAvatarHold("keyboard");
+        });
+        trigger.addEventListener("keyup", event => {
+            if (event.key !== " " && event.key !== "Enter") return;
+            event.preventDefault();
+            cancelAvatarHold("keyboard");
+        });
+        trigger.addEventListener("blur", () => cancelAvatarHold("keyboard"));
+        trigger.addEventListener("click", event => {
+            event.preventDefault();
+            if (suppressAvatarClick) {
+                suppressAvatarClick = false;
+                return;
+            }
+            if (!avatarHoldState && !avatarPickerIsOpen) nudgeAvatarHint();
+        });
+
+        window.addEventListener("blur", () => cancelAvatarHold());
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "hidden") cancelAvatarHold();
+        });
+        document.addEventListener("benarcade:profilepicturechange", event => {
+            const id = event && event.detail ? event.detail.id : "";
+            applyProfilePicture(id || "classic");
+        });
+        document.addEventListener("click", event => {
+            const option = event.target.closest("[data-profile-option]");
+            if (option) {
+                chooseProfilePicture(option.dataset.profileOption);
+                return;
+            }
+            if (event.target.closest("[data-avatar-close]")) closeAvatarPicker();
+        });
+        document.addEventListener("keydown", event => {
+            if (!avatarPickerIsOpen) return;
+            const picker = document.getElementById("avatar-picker");
+            if (event.key === "Escape") {
+                event.preventDefault();
+                closeAvatarPicker();
+                return;
+            }
+            if (event.key !== "Tab" || !picker) return;
+            const focusable = [...picker.querySelectorAll('button:not([disabled]):not([tabindex="-1"]), [href]:not([tabindex="-1"])')]
+                .filter(element => !element.hidden && element.getClientRects().length > 0);
+            if (!focusable.length) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && (document.activeElement === first || !picker.contains(document.activeElement))) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        });
     }
 
     function gameTitle(g) {
@@ -1524,6 +2283,10 @@
 
     // ---- View switching ----
     function setView(view) {
+        if (view !== "profile") {
+            cancelAvatarHold();
+            closeAvatarPicker(false);
+        }
         const enteringHome = view === "home" && currentView !== "home";
         const enteringGames = view === "games" && currentView !== "games";
         if (enteringHome || enteringGames) {
@@ -1697,6 +2460,8 @@
     }
 
     if (typeof PracticeGames !== "undefined") PracticeGames.ready(applyPracticeGames);
+
+    setupProfilePictureExperience();
 
     document.addEventListener("DOMContentLoaded", loadGames);
     document.addEventListener("DOMContentLoaded", function () {

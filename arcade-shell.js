@@ -6,6 +6,21 @@
     var HISTORY_KEY = "benArcadeHistory.v1";
     var FAVORITES_KEY = "benArcadeFavorites.v1";
     var PLAYER_NAME_KEY = "benArcadePlayerName.v1";
+    var PROFILE_PICTURE_KEY = "benArcadeProfilePicture.v1";
+    var PROFILE_PICTURE_IDS = [
+        "golden-goal",
+        "arcade-bot",
+        "cosmic-cat",
+        "pixel-dragon",
+        "retro-controller",
+        "rocket-kid",
+        "neon-ninja",
+        "champion-crown",
+        "turbo-racer",
+        "pizza-pal",
+        "shark-squad",
+        "pixel-heart"
+    ];
     var DAILY_RUN_KEY = "benArcadeDailyRun.v1";
     var DAILY_RUN_NOTICE_KEY = "benArcadeDailyRunNotice.v1";
     var DAILY_RUN_SIZE = 3;
@@ -691,6 +706,46 @@
         };
     }
 
+    function normalizeProfilePicture(id) {
+        return PROFILE_PICTURE_IDS.indexOf(id) === -1 ? "" : id;
+    }
+
+    function getProfilePicture() {
+        try {
+            return normalizeProfilePicture(localStorage.getItem(PROFILE_PICTURE_KEY) || "");
+        } catch (error) {
+            return "";
+        }
+    }
+
+    function setProfilePicture(id) {
+        var normalized = normalizeProfilePicture(id);
+        try {
+            if (normalized) {
+                localStorage.setItem(PROFILE_PICTURE_KEY, normalized);
+            } else {
+                localStorage.removeItem(PROFILE_PICTURE_KEY);
+            }
+        } catch (error) {
+            /* The picture still updates for this page when storage is disabled. */
+        }
+        try {
+            document.dispatchEvent(new CustomEvent("benarcade:profilepicturechange", {
+                detail: { id: normalized }
+            }));
+        } catch (error) {
+            /* CustomEvent is available everywhere the arcade runs. */
+        }
+        return normalized;
+    }
+
+    function profilePictureUrl(id) {
+        var normalized = normalizeProfilePicture(id);
+        return normalized
+            ? new URL("assets/profile-pictures/" + normalized + ".png", SITE_ROOT_URL).href
+            : "";
+    }
+
     window.BenArcade = {
         track: track,
         pathFor: pathFor,
@@ -720,7 +775,10 @@
         },
         setPlayerName: function (name) {
             try { localStorage.setItem(PLAYER_NAME_KEY, cleanTitle(name).slice(0, 32)); } catch (error) {}
-        }
+        },
+        getProfilePicture: getProfilePicture,
+        setProfilePicture: setProfilePicture,
+        profilePictureUrl: profilePictureUrl
     };
 
     ensureAnalytics();
