@@ -562,5 +562,11 @@
         window.addEventListener('DOMContentLoaded', init);
 
     </script>
+    <script src="../analytics-tracker.js"></script>
+    <script>
+        if (window.BenAnalytics) {
+            window.BenAnalytics.configure({ activity: "site", path: "/forum/", title: "Community Forum" });
+        }
+    </script>
 </body>
 </html>

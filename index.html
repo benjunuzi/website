@@ -1433,9 +1433,15 @@
 </div>
 <div id="avatar-picker-status" class="sr-only" role="status" aria-live="polite"></div>
 
+<script src="analytics-tracker.js"></script>
+<script>
+    if (window.BenAnalytics) {
+        window.BenAnalytics.configure({ activity: "site", path: "/", title: "Ben's Arcade" });
+    }
+</script>
 <script src="practice-games.js?v=3"></script>
 <script src="games-data.js?v=2"></script>
-<script src="arcade-shell.js?v=4"></script>
+<script src="arcade-shell.js?v=5"></script>
 <script>
     let gamesData = [];
     let currentCategory = "All";

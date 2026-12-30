@@ -112,7 +112,7 @@
             <div class="grid lg:grid-cols-[1.15fr_0.85fr] gap-6">
 
                 <!-- ============ BUILDER ============ -->
-                <section class="surface-strong rounded-[26px] p-5 sm:p-7 glow-ring">
+                <section id="builder" class="surface-strong rounded-[26px] p-5 sm:p-7 glow-ring">
                     <h2 class="text-xl font-extrabold tracking-tight">Make your own game</h2>
                     <p class="text-xs text-slate-400 mt-1">Nothing gets added to the website by itself — Ben has to say it's good first.</p>
 
@@ -233,6 +233,7 @@
     </footer>
 </div>
 
+<script src="../analytics-tracker.js"></script>
 <script src="../practice-games.js?v=3"></script>
 <!-- ?v=2: GitHub Pages caches files for 10 minutes, so the version tag makes
      browsers pick up the 10 new starters straight away. Bump it when this
@@ -656,6 +657,7 @@
             by: cfg.by,
             html: GameTemplates.build(cfg)
         });
+        if (window.BenAnalytics) window.BenAnalytics.recordGameCreated(game);
         try { localStorage.setItem("gameLabName", cfg.by); } catch (e) { /* ignore */ }
         message("Sent! \u201c" + game.title + "\u201d is waiting for Ben's decision. " +
             (PracticeGames.status() === "live" ? "Ben will get it in his email." : "It's saved here — use \u201cCopy code\u201d to send the game to Ben."), true);
@@ -739,6 +741,22 @@
     renderEmojiPickers();
     renderPlayerPicks();
     renderThemes();
+
+    /* Presence starts when the Lab opens; "making" starts only after the
+       visitor deliberately changes or tests their game. */
+    (function connectPulse() {
+        if (!window.BenAnalytics) return;
+        window.BenAnalytics.configure({
+            activity: "lab",
+            path: "/add-game/",
+            title: "Game Lab"
+        });
+        var builder = $("builder");
+        var noteMaking = function () { window.BenAnalytics.markMaking(); };
+        builder.addEventListener("input", noteMaking);
+        builder.addEventListener("change", noteMaking);
+        builder.addEventListener("click", noteMaking);
+    })();
 
     (function fillDefaults() {
         var s = starter();

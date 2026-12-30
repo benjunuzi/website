@@ -73,6 +73,7 @@
     </div>
 </div>
 
+<script src="../analytics-tracker.js"></script>
 <script src="../practice-games.js?v=3"></script>
 <script>
     function $(id) { return document.getElementById(id); }
@@ -99,6 +100,15 @@
         $("game-meta").textContent = game.goal + " · by " + (game.by || "Anonymous");
         $("stage").srcdoc = game.html;
         $("player-box").classList.remove("hidden");
+        if (window.BenAnalytics) {
+            window.BenAnalytics.configure({
+                activity: "game",
+                path: "/add-game/play.html",
+                title: game.title + " · Practice Game",
+                category: game.category || "Arcade",
+                gameId: game.id || wanted
+            });
+        }
     }
 
     function showMissing() {

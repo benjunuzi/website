@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071412">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Page counts · Ben's Arcade</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/brand/pulse-mark.svg">
+    <link rel="stylesheet" href="dashboard.css">
+    <script src="dashboard.js" defer></script>
+</head>
+<body>
+    <div class="glow glow-top" aria-hidden="true"></div>
+    <div class="glow glow-bottom" aria-hidden="true"></div>
+
+    <main id="login-screen" class="login-screen">
+        <section class="login-card" aria-labelledby="login-title">
+            <a class="brand" href="../" aria-label="Ben's Arcade home">
+                <img src="../assets/brand/pulse-mark.svg" alt="" width="42" height="42">
+                <span>Ben's Arcade <b>/ counts</b></span>
+            </a>
+            <span class="eyebrow">PRIVATE DASHBOARD</span>
+            <h1 id="login-title">The week at<br>a glance.</h1>
+            <p class="login-intro">Page views, visits, games played and Game Lab activity, stored as small weekly counters in Firebase.</p>
+
+            <form id="login-form" class="login-form" autocomplete="off" novalidate>
+                <label for="password-input">Admin password</label>
+                <input id="password-input" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required autofocus>
+                <p id="login-error" class="form-error" role="alert" aria-live="polite"></p>
+                <button class="primary-button" type="submit">Open dashboard</button>
+            </form>
+
+            <p class="login-foot">This password is stored in the page source for this project. It is an access screen, not server-side security.</p>
+        </section>
+    </main>
+
+    <div id="dashboard" hidden>
+        <header class="topbar">
+            <a class="brand" href="../" aria-label="Ben's Arcade home">
+                <img src="../assets/brand/pulse-mark.svg" alt="" width="38" height="38">
+                <span>Ben's Arcade <b>/ counts</b></span>
+            </a>
+            <div class="topbar-right">
+                <div id="connection-status" class="connection is-loading" role="status" aria-live="polite">
+                    <i></i><span id="connection-text">Connecting…</span>
+                </div>
+                <button id="refresh-button" class="ghost-button" type="button">Refresh</button>
+                <button id="logout-button" class="ghost-button" type="button">Lock</button>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <section class="intro">
+                <div>
+                    <span class="eyebrow">MONDAY TO SUNDAY · UTC</span>
+                    <h1>This week at the arcade</h1>
+                </div>
+                <p id="week-label" class="week-label"></p>
+            </section>
+
+            <section class="metric-grid" aria-label="This week's totals">
+                <article class="metric-card">
+                    <span class="metric-label">Browsing visits</span>
+                    <strong id="metric-browse">0</strong>
+                    <p>Home and community pages</p>
+                </article>
+                <article class="metric-card">
+                    <span class="metric-label">Game page visits</span>
+                    <strong id="metric-game-visits">0</strong>
+                    <p>People who opened a game</p>
+                </article>
+                <article class="metric-card accent">
+                    <span class="metric-label">Games played</span>
+                    <strong id="metric-plays">0</strong>
+                    <p id="metric-plays-note">Across 0 games</p>
+                </article>
+                <article class="metric-card">
+                    <span class="metric-label">Making sessions</span>
+                    <strong id="metric-makers">0</strong>
+                    <p>Edited, tested or created</p>
+                </article>
+                <article class="metric-card">
+                    <span class="metric-label">Games created</span>
+                    <strong id="metric-created">0</strong>
+                    <p>Successful Game Lab sends</p>
+                </article>
+                <article class="metric-card">
+                    <span class="metric-label">Page views</span>
+                    <strong id="metric-views">0</strong>
+                    <p id="metric-pages-note">On 0 pages</p>
+                </article>
+            </section>
+
+            <section class="panel week-panel" aria-labelledby="week-heading">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">RHYTHM</span>
+                        <h2 id="week-heading">Day by day</h2>
+                    </div>
+                    <p>Bar length follows total page views.</p>
+                </div>
+                <div id="week-days" class="week-days"></div>
+            </section>
+
+            <section class="panel pages-panel" aria-labelledby="pages-heading">
+                <div class="panel-heading pages-heading">
+                    <div>
+                        <span class="eyebrow">PAGES</span>
+                        <h2 id="pages-heading">Where people went</h2>
+                    </div>
+                    <div class="table-controls">
+                        <input id="page-search" type="search" placeholder="Search pages" aria-label="Search pages">
+                        <select id="page-sort" aria-label="Sort pages">
+                            <option value="visits">Most visits</option>
+                            <option value="plays">Most plays</option>
+                            <option value="views">Most views</option>
+                            <option value="name">Page name</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-row" role="group" aria-label="Filter pages by type">
+                    <button class="filter is-active" type="button" data-filter="all">All pages <span id="count-all">0</span></button>
+                    <button class="filter" type="button" data-filter="game">Games <span id="count-game">0</span></button>
+                    <button class="filter" type="button" data-filter="browse">Browsing <span id="count-browse">0</span></button>
+                    <button class="filter" type="button" data-filter="lab">Game Lab <span id="count-lab">0</span></button>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Page</th>
+                                <th>Type</th>
+                                <th>Views</th>
+                                <th>Visits</th>
+                                <th>Plays</th>
+                                <th>Makers</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pages-body"></tbody>
+                    </table>
+                </div>
+                <div id="pages-empty" class="empty" hidden>
+                    <strong>No page counts yet</strong>
+                    <p>Visit the public site in another tab and the first counters will appear here.</p>
+                </div>
+            </section>
+
+            <footer class="footnote">
+                Counts are anonymous tab-session totals, not exact unique people. Public pages are not live presence; a visit is recorded when a page loads.
+            </footer>
+        </main>
+    </div>
+</body>
+</html>

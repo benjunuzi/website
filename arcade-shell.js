@@ -2,6 +2,10 @@
 (function () {
     "use strict";
 
+    var ANALYTICS_SCRIPT_URL = new URL(
+        "../analytics-tracker.js",
+        document.currentScript && document.currentScript.src ? document.currentScript.src : location.href
+    ).href;
     var GA_ID = "G-S7RQ3NVLF4";
     var HISTORY_KEY = "benArcadeHistory.v1";
     var FAVORITES_KEY = "benArcadeFavorites.v1";
@@ -784,6 +788,7 @@
     ensureAnalytics();
 
     if (isGamePage) {
+        beginPulsePresence();
         recordPlay(currentGame);
         track("game_page_view", { referrer: document.referrer || "direct" });
 
@@ -792,6 +797,29 @@
         } else {
             start();
         }
+    }
+
+    function beginPulsePresence() {
+        function connect() {
+            if (!window.BenAnalytics) return;
+            window.BenAnalytics.configure({
+                activity: "game",
+                path: currentGame.path,
+                title: currentGame.title
+            });
+        }
+
+        if (window.BenAnalytics) {
+            connect();
+            return;
+        }
+        if (document.querySelector("script[data-ben-pulse]")) return;
+        var script = document.createElement("script");
+        script.src = ANALYTICS_SCRIPT_URL;
+        script.async = true;
+        script.setAttribute("data-ben-pulse", "true");
+        script.addEventListener("load", connect, { once: true });
+        document.head.appendChild(script);
     }
 
     function start() {
